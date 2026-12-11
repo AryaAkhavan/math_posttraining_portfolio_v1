@@ -2,6 +2,10 @@
 
 This is a measured, conditional development plan—not authorization to launch the full experiment and not a claim that the Stage 1 adapters improve reasoning. Decisions use the frozen 256-row validation reserve. The official GSM8K test split remains sealed for a later one-time final comparison.
 
+## Authorized bounded follow-up
+
+Before the full comparison, run only the original 256-row endpoint, the 2,048-example main SFT branch, its matching 256-row endpoint, and the fixed 64-prompt post-SFT signal diagnostic. If that diagnostic contains any mixed reward group, complete the separately fixed 32-prompt GRPO live-update check from the main SFT adapter. This diagnostic verifies whether production nonzero gradients change adapter parameters; it does not authorize either 256-update continuation arm below. The fixed selection seeds, hashes, and 180-minute maximum are recorded in `configs/followup.json` and `reports/followup_plan.json`.
+
 ## Fixed comparison
 
 1. Evaluate the immutable original checkpoint deterministically on all 256 validation IDs.

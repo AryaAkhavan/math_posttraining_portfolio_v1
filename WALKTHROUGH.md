@@ -11,6 +11,8 @@ This repository keeps the production path conventional—TRL and PEFT do the mod
 
 `scripts/evaluate.py` joins fixed ID lists back to the frozen rows, builds the same chat prompt at runtime, generates completions, and stores one record per completion before aggregating correctness, format, truncation, failure, timing, and memory metrics. SFT consumes the prompt/completion view and writes a LoRA adapter plus Trainer checkpoints. GRPO loads that saved adapter as trainable, samples responses from the prompt-only view, sends decoded responses and aligned references to the binary reward, and saves a new adapter and detailed audits. The official test split is outside this flow.
 
+For the bounded follow-up, data preparation freezes three additional selections before observing outcomes: all 256 development-validation IDs, 64 uniformly seed-sampled TRAIN IDs for the post-SFT signal diagnostic, and 32 uniformly seed-sampled TRAIN IDs for the conditional GRPO live-update check. Their hashes are recorded in `reports/followup_plan.json`. The main SFT configuration consumes exactly `128 updates × 16 examples/update = 2,048 examples`, so the fixed prefix is traversed once. Original and post-SFT evaluations use the same validation ID file, prompt builder, parser, token cap, and evaluator.
+
 ## One SFT batch
 
 `scripts/train_sft.py` reads conversational prompt-completion rows from `data/sft_train.jsonl`. The prompt contains the system instruction and GSM8K question; the completion contains the worked solution and ends in exactly one numeric `\\boxed{...}` answer. `SFTConfig(completion_only_loss=True)` asks TRL to build a binary completion mask. Before training, the script obtains a real batch from TRL's collator and asserts that prompt and padding labels are `-100` while completion labels remain supervised. PEFT freezes every base-model parameter and makes only rank-16 LoRA matrices on `q_proj`, `k_proj`, `v_proj`, and `o_proj` trainable.
@@ -32,6 +34,8 @@ Backpropagation follows this path: binary completion rewards → sample-standard
 TRL handles generation, log-probability extraction, its clipped-ratio production loss, gradient checkpointing, optimizer state, and LoRA updates. The narrow `AuditedGRPOTrainer` in `scripts/train_grpo.py` observes TRL's actual completion masks, advantages, and DAPO token normalizer without replacing its loss.
 
 The separate 32-prompt signal run is the gate for the smoke test. For this implementation check only, `order_smoke_rows_by_reward_variation` puts training prompts with previously observed mixed rewards first, records every selected ID, and fails if the fixed signal run found none. This increases—but cannot guarantee—the chance that five newly sampled groups exercise a non-zero policy gradient without changing the reward or objective. The main comparison does not use this ordering or select prompts by outcome.
+
+The follow-up live-update check is deliberately different from that Stage 1 smoke selection. Its 32 IDs and order are fixed before the 64-prompt diagnostic runs, `--signal-predictions` is not passed, and all 32 groups run if the diagnostic contains any mixed group. This makes the check suitable for verifying production parameter updates without choosing prompts after seeing their rewards. It remains an implementation diagnostic, not evidence of better held-out accuracy.
 
 ## Focused correction and installed-version check
 
