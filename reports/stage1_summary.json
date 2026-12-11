@@ -1,0 +1,39 @@
+{
+  "status": "complete",
+  "scope": "implementation validation, not a model-improvement claim",
+  "untouched_validation_baseline": {
+    "examples": 64,
+    "correct": 61,
+    "correctness_rate": 0.953125,
+    "format_valid": 63,
+    "truncated": 0,
+    "technical_failures": 0
+  },
+  "pre_sft_reward_signal": {
+    "prompt_groups": 32,
+    "completions_per_group": 4,
+    "mixed_groups": 4,
+    "all_correct_groups": 28,
+    "all_incorrect_groups": 0
+  },
+  "sft_smoke": {
+    "optimizer_updates": 15,
+    "trainable_adapter_parameters": 4358144,
+    "adapter_changed": true,
+    "checkpoint_resumption_verified": true,
+    "save_reload_verified": true
+  },
+  "grpo_smoke": {
+    "optimizer_updates": 5,
+    "sampled_prompt_groups": 5,
+    "mixed_groups": 0,
+    "all_correct_groups": 5,
+    "adapter_changed": false,
+    "reason": "all sampled groups had zero group-relative advantage"
+  },
+  "gpu_budget": {
+    "allocated_gpu_seconds": 1955,
+    "allocated_gpu_hours": 0.5430555556,
+    "hard_limit_gpu_hours": 4.0
+  }
+}

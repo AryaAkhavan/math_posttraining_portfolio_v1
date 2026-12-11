@@ -1,0 +1,12 @@
+{
+  "branch_from": "checkpoints/main_sft/final_adapter",
+  "completion_only_loss": true,
+  "learning_rate": 0.0001,
+  "max_length": 1536,
+  "planning_range_training_minutes": [50, 95],
+  "resource_budget": "stop when measured allocated GPU-seconds match the main GRPO arm",
+  "status": "blocked_with_grpo_until_post_sft_reward_gate_passes",
+  "training_order": "fixed seeded order from the frozen training split",
+  "validation_examples": 256
+}
+

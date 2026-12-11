@@ -1,0 +1,26 @@
+{
+  "beta": 0.0,
+  "branch_from": "checkpoints/main_sft/final_adapter",
+  "completion_max_tokens": 1024,
+  "epsilon": 0.2,
+  "loss_type": "dapo",
+  "num_generations": 4,
+  "num_iterations": 1,
+  "optimizer_updates": 256,
+  "planning_range_training_minutes": [50, 95],
+  "post_sft_promotion_gate": {
+    "num_generations": 4,
+    "prompt_examples": 64,
+    "selection": "uniform seeded TRAIN-only IDs; never selected by reward outcome"
+  },
+  "prompt_examples": 256,
+  "prompt_selection": "uniform seeded TRAIN-only IDs",
+  "prompt_selection_seed": 43,
+  "resource_budget": "measured GPU-seconds matched by continued SFT",
+  "scale_rewards": "group",
+  "status": "blocked_pending_post_sft_reward_variation_gate",
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "validation_examples": 256
+}
+

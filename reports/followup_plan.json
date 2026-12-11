@@ -1,0 +1,32 @@
+{
+  "status": "pre_registered_before_followup_outcomes",
+  "main_sft": {
+    "fixed_training_examples": 2048,
+    "epochs": 1,
+    "optimizer_updates": 128,
+    "effective_batch_size": 16
+  },
+  "main_validation": {
+    "fixed_examples": 256,
+    "ids_sha256": "e5ca7f914c6727a011cffe57ae433a79dc933aeaf3dc48fdb17fb4ff85b70359"
+  },
+  "post_sft_signal": {
+    "train_only_prompt_groups": 64,
+    "completions_per_group": 4,
+    "selection_seed": 20261216,
+    "ids_sha256": "2656584e6703fe2a133f74ea6515537422512c2d4ddba0a0d99accb323cf921d"
+  },
+  "conditional_grpo_live_check": {
+    "fixed_train_only_prompt_groups": 32,
+    "completions_per_group": 4,
+    "selection_seed": 20261217,
+    "ids_sha256": "742a8bd6e6bc2c64da188a8d7b29c9a9c2948ce7a027d377194c44f0832f3130",
+    "launch_condition": "at least one mixed-reward group in the post-SFT signal diagnostic"
+  },
+  "gpu_budget": {
+    "stage1_allocated_gpu_seconds": 1955,
+    "followup_maximum_gpu_seconds": 10800,
+    "combined_worst_case_gpu_seconds": 12755,
+    "hard_limit_gpu_seconds": 14400
+  }
+}

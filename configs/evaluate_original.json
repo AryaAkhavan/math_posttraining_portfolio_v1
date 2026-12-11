@@ -1,0 +1,13 @@
+{
+  "checkpoint": "Qwen/Qwen2.5-Math-1.5B-Instruct",
+  "checkpoint_revision": "aafeb0fc6f22cbf0eaeed126eff8be45b0360a35",
+  "completion_max_tokens": 1024,
+  "development_examples": 256,
+  "do_sample": false,
+  "final_test_policy": "not loaded until the later frozen final comparison",
+  "prompt_format": "src/math_posttraining/prompts.py",
+  "measured_point_estimate_minutes": 30.0,
+  "planning_range_minutes": [25, 40],
+  "status": "ready_not_launched"
+}
+

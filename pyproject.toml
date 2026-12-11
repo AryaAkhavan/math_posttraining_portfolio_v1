@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "math-posttraining"
+version = "0.1.0"
+description = "A bounded GSM8K SFT and GRPO post-training experiment"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+  "accelerate>=1.10,<2",
+  "datasets>=5,<6",
+  "huggingface-hub>=2.4,<3",
+  "peft==0.22.0",
+  "safetensors>=0.6,<1",
+  "torch>=2.10,<2.12",
+  "transformers==5.27.0",
+  "trl==1.20.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+

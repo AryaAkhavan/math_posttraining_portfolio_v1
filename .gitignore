@@ -1,0 +1,28 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+.env
+.env.*
+*.local
+private/
+
+# Downloaded data, generated predictions, logs, and model artifacts.
+data/*
+!data/.gitkeep
+results/*
+!results/.gitkeep
+checkpoints/*
+!checkpoints/.gitkeep
+logs/*
+!logs/.gitkeep
+artifacts/*
+!artifacts/.gitkeep
+
+# Hugging Face and experiment trackers.
+.cache/
+huggingface/
+wandb/
+

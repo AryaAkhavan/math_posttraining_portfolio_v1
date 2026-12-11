@@ -1,0 +1,81 @@
+{
+  "model": {
+    "id": "Qwen/Qwen2.5-Math-1.5B-Instruct",
+    "license": "Apache-2.0",
+    "revision": "aafeb0fc6f22cbf0eaeed126eff8be45b0360a35",
+    "tokenizer_revision": "aafeb0fc6f22cbf0eaeed126eff8be45b0360a35"
+  },
+  "evaluation": {
+    "baseline_seed": 20261211,
+    "completion_max_tokens": 1024,
+    "signal_num_completions": 4,
+    "signal_seed": 20261216,
+    "signal_temperature": 0.8,
+    "signal_top_p": 0.95
+  },
+  "sft": {
+    "artifact_label": "MAIN_SFT_DEVELOPMENT_BRANCH",
+    "completion_only_loss": true,
+    "gradient_accumulation_steps": 16,
+    "learning_rate": 0.0002,
+    "max_length": 1536,
+    "max_steps": 128,
+    "per_device_train_batch_size": 1,
+    "require_exact_one_epoch": true,
+    "save_steps": 32,
+    "seed": 20261215,
+    "train_examples": 2048
+  },
+  "lora": {
+    "alpha": 32,
+    "dropout": 0.0,
+    "rank": 16,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ]
+  },
+  "grpo": {
+    "artifact_label": "FIXED_32_PROMPT_LIVE_UPDATE_CHECK",
+    "beta": 0.0,
+    "epsilon": 0.2,
+    "gradient_accumulation_steps": 1,
+    "importance_sampling_level": "token",
+    "learning_rate": 0.00001,
+    "loss_type": "dapo",
+    "mask_truncated_completions": false,
+    "max_completion_length": 1024,
+    "max_prompt_length": 512,
+    "max_steps": 32,
+    "multi_objective_aggregation": "sum_then_normalize",
+    "num_generations": 4,
+    "num_iterations": 1,
+    "per_device_train_batch_size": 4,
+    "scale_rewards": "group",
+    "seed": 20261217,
+    "temperature": 0.8,
+    "top_p": 0.95,
+    "train_examples": 32
+  },
+  "fixed_selections": {
+    "main_validation_examples": 256,
+    "post_sft_signal_examples": 64,
+    "post_sft_signal_seed": 20261216,
+    "grpo_live_check_examples": 32,
+    "grpo_live_check_seed": 20261217
+  },
+  "gpu_budget": {
+    "limit_gpu_minutes": 240,
+    "one_gpu_only": true,
+    "planned": {
+      "main_original_eval": 40,
+      "main_sft": 30,
+      "main_sft_eval": 40,
+      "post_sft_signal": 45,
+      "main_grpo_live_check": 25
+    },
+    "planned_total_gpu_minutes": 180
+  }
+}

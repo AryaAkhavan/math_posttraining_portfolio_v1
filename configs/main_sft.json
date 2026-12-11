@@ -1,0 +1,21 @@
+{
+  "branch_name": "main_sft",
+  "completion_only_loss": true,
+  "effective_batch_size": 16,
+  "gradient_accumulation_steps": 16,
+  "epochs": 1,
+  "learning_rate": 0.0002,
+  "lora_alpha": 32,
+  "lora_rank": 16,
+  "max_length": 1536,
+  "model_revision": "aafeb0fc6f22cbf0eaeed126eff8be45b0360a35",
+  "optimizer_updates": 128,
+  "per_device_train_batch_size": 1,
+  "planning_range_training_minutes": [10, 16],
+  "status": "ready_not_launched",
+  "train_examples": 2048,
+  "endpoint_validation_examples": 256,
+  "intermediate_validation_examples": 64,
+  "validation_frequency_updates": 32
+}
+

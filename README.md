@@ -1,0 +1,72 @@
+# What does RL add after SFT?
+
+> What does reinforcement learning add after supervised fine-tuning, compared with additional supervised training under a comparable GPU budget?
+
+This public work-in-progress builds an inspectable answer on GSM8K with `Qwen/Qwen2.5-Math-1.5B-Instruct`. Stage 1 validates the data, evaluator, exact reward, completion-only LoRA SFT, checkpoint resumption, and TRL GRPO paths. The bounded follow-up runs the pre-registered main SFT branch and measures whether its sampled rewards contain enough within-prompt variation for a live GRPO update. Smoke tests validate implementation; they are not evidence of held-out improvement.
+
+The code keeps the important tensors and equations visible in a CS336-style reference implementation while using TRL and PEFT for production training. [WALKTHROUGH.md](WALKTHROUGH.md) follows data, rewards, advantages, gradients, and updated parameters through the real code. [STAGE1_REPORT.md](STAGE1_REPORT.md) and [MAIN_RUN_PLAN.md](MAIN_RUN_PLAN.md) separate measured results from future plans.
+
+## Stage 1 results
+
+| Check | Result | Interpretation |
+|---|---:|---|
+| Untouched validation baseline | 61/64 correct (95.31%) | Strong starting model on the development reserve |
+| Pre-SFT signal | 4/32 mixed groups; 28 all-correct | Sparse but present group-relative signal |
+| SFT smoke | 15/15 updates; adapter digest changed | The LoRA adapter was genuinely updated, saved, reloaded, and resumed |
+| GRPO smoke | 5/5 all-correct groups; adapter unchanged | Zero advantages correctly produced zero gradients and no parameter update |
+| GPU allocation | 1,955 seconds (0.5431 GPU-hours) | Includes every failed attempt and verification allocation |
+
+The five-group GRPO outcome is reported plainly: it did **not** update the adapter. Controlled tests against installed TRL 1.20 verify both loss values and gradients for mixed rewards, unequal lengths, padding, zero-variance groups, and gradient accumulation; the sampled production groups simply had no learning signal.
+
+A machine-readable lightweight summary is in [reports/stage1_summary.json](reports/stage1_summary.json).
+
+## Frozen inputs
+
+- Model/tokenizer: `Qwen/Qwen2.5-Math-1.5B-Instruct` at commit `aafeb0fc6f22cbf0eaeed126eff8be45b0360a35` (Apache-2.0).
+- Dataset: `openai/gsm8k`, configuration `main`, immutable train parquet at commit `740312add88f781978c0658806c59bc2815b9866` (MIT).
+- Development split: seed 42, 7,217 training examples and 256 validation examples, with normalized duplicate questions kept together. The official test split is never loaded or used.
+- Prompt/reward protocol: question-only prompt, one terminal numeric `\boxed{...}` answer, and exact numeric comparison. Gold reasoning is used only as an SFT completion; the GRPO prompt never contains the gold answer.
+
+## Reproduce on a Slurm GPU cluster
+
+Python 3.12.4, PyTorch 2.11.0, Transformers 5.27.0, Datasets 5.2.0, TRL 1.20.0, PEFT 0.22.0, and Accelerate 1.16.0 were used. `uv.lock` pins the full environment.
+
+```bash
+module load python/3.12.4                    # adapt to the cluster
+export UV_CACHE_DIR=/path/to/scratch/uv-cache
+export HF_HOME=/path/to/scratch/huggingface
+uv sync --frozen --extra test
+.venv/bin/python -m pytest -q
+.venv/bin/python scripts/prepare_data.py
+.venv/bin/python scripts/gpu_budget.py initialize
+```
+
+GPU entry points refuse to run outside Slurm or with anything other than one visible GPU. The repository leaves account, partition, and scratch location configurable:
+
+```bash
+export MPT_SCRATCH_DIR=/path/to/writable/scratch/math-posttraining
+export SLURM_ACCOUNT=your-project-account
+export SLURM_PARTITION=your-gpu-partition
+mkdir -p logs
+sbatch --account="$SLURM_ACCOUNT" --partition="$SLURM_PARTITION" \
+  --export=ALL,MPT_SCRATCH_DIR="$MPT_SCRATCH_DIR" slurm/baseline.sbatch
+```
+
+Run only one project job at a time and record every completed or failed allocation:
+
+```bash
+.venv/bin/python scripts/gpu_budget.py record --phase baseline --job-id JOB_ID
+.venv/bin/python scripts/gpu_budget.py status
+```
+
+The Stage 1 scripts are `baseline.sbatch`, `reward_signal.sbatch`, `sft_smoke.sbatch`, `sft_verify.sbatch`, and `grpo_smoke.sbatch`. The bounded follow-up scripts are `main_original_eval.sbatch`, `main_sft.sbatch`, `main_sft_eval.sbatch`, `post_sft_signal.sbatch`, and conditionally `main_grpo_live_check.sbatch`. See the configs before submitting: time limits and phase names are deliberately explicit.
+
+## Outputs and boundaries
+
+- `data/`: frozen JSONL splits and fixed ID selections.
+- `results/`: per-completion evaluation records and summaries.
+- `checkpoints/`: Trainer checkpoints, final LoRA adapters, reward alignment, masks, and gradient audits.
+- `artifacts/gpu_budget.json`: cumulative allocated GPU seconds, including failures.
+- `reports/`: small tracked summaries suitable for reviewing without model artifacts.
+
+Generated data, predictions, checkpoints, logs, credentials, and local environment files are excluded from Git. This repository is a development portfolio, not a released model or a claim that SFT/GRPO improves GSM8K performance.

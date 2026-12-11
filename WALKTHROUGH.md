@@ -1,0 +1,62 @@
+# Stage 1 walkthrough
+
+This repository keeps the production path conventional—TRL and PEFT do the model training—while exposing the central masking and GRPO equations as small PyTorch functions that can be explained at a whiteboard.
+
+## Data flow
+
+`scripts/prepare_data.py` downloads the immutable official GSM8K train parquet directly, groups equal normalized questions, and freezes a seed-42 split into `data/train.jsonl` (7,217 rows) and `data/validation.jsonl` (256 rows). Stable IDs contain the source index and a question hash. The same script produces two training views from the train side only:
+
+1. `sft_train.jsonl` pairs a question-only chat prompt with the worked GSM8K solution and one terminal numeric box.
+2. `grpo_train.jsonl` pairs that same prompt with only the exact final value used by the reward function.
+
+`scripts/evaluate.py` joins fixed ID lists back to the frozen rows, builds the same chat prompt at runtime, generates completions, and stores one record per completion before aggregating correctness, format, truncation, failure, timing, and memory metrics. SFT consumes the prompt/completion view and writes a LoRA adapter plus Trainer checkpoints. GRPO loads that saved adapter as trainable, samples responses from the prompt-only view, sends decoded responses and aligned references to the binary reward, and saves a new adapter and detailed audits. The official test split is outside this flow.
+
+## One SFT batch
+
+`scripts/train_sft.py` reads conversational prompt-completion rows from `data/sft_train.jsonl`. The prompt contains the system instruction and GSM8K question; the completion contains the worked solution and ends in exactly one numeric `\\boxed{...}` answer. `SFTConfig(completion_only_loss=True)` asks TRL to build a binary completion mask. Before training, the script obtains a real batch from TRL's collator and asserts that prompt and padding labels are `-100` while completion labels remain supervised. PEFT freezes every base-model parameter and makes only rank-16 LoRA matrices on `q_proj`, `k_proj`, `v_proj`, and `o_proj` trainable.
+
+For a causal-LM label at token position `t`, the model predicts that token from positions before `t`. TRL handles this one-token shift internally. Our audit checks the labels and mask at the collator boundary, then checks finite loss and gradients at every optimizer update.
+
+## One GRPO update
+
+For one prompt, TRL samples four completions. `src/math_posttraining/rewards.py` maps each completion to exactly one scalar: 1 only when `src/math_posttraining/answers.py` finds one unambiguous, numerically correct terminal marker; otherwise 0. The preferred model-native marker is a single numeric `\\boxed{...}` expression. The earlier `Final answer: ...` form remains accepted for compatibility, but multiple markers, malformed boxes, and free-floating numbers are rejected. The gold answer never enters the prompt.
+
+For group rewards `r` of shape `(4,)`, `compute_group_relative_advantages` in `src/math_posttraining/grpo_reference.py` implements
+
+`A_i = (r_i - mean(r)) / (sample_std(r) + 1e-4)`.
+
+Each scalar advantage is broadcast across that completion's response tokens. For policy log probabilities of shape `(B, T)`, the completion mask has the same shape and is one only on real response tokens. With the configured `loss_type="dapo"`, `beta=0`, `num_iterations=1`, and token-level importance ratios, the educational function computes the on-policy ratio `exp(log_pi - stop_gradient(log_pi))`, multiplies it by the advantage, sums only active response tokens, and divides by TRL's generation-batch active-token normalizer. The ratio is numerically one but retains the policy gradient. There is no reference model or KL term because beta is zero.
+
+Backpropagation follows this path: binary completion rewards → sample-standardized group advantages → advantages broadcast to active response tokens → DAPO token loss → policy-logit gradients → LoRA parameter gradients. An all-equal reward group has zero advantages and therefore contributes no policy-gradient signal. The reward and standardization are not differentiated; only the sampled policy log probabilities connect the loss to trainable parameters.
+
+TRL handles generation, log-probability extraction, its clipped-ratio production loss, gradient checkpointing, optimizer state, and LoRA updates. The narrow `AuditedGRPOTrainer` in `scripts/train_grpo.py` observes TRL's actual completion masks, advantages, and DAPO token normalizer without replacing its loss.
+
+The separate 32-prompt signal run is the gate for the smoke test. For this implementation check only, `order_smoke_rows_by_reward_variation` puts training prompts with previously observed mixed rewards first, records every selected ID, and fails if the fixed signal run found none. This increases—but cannot guarantee—the chance that five newly sampled groups exercise a non-zero policy gradient without changing the reward or objective. The main comparison does not use this ordering or select prompts by outcome.
+
+## Focused correction and installed-version check
+
+The first independent draft used population standard deviation and a generic old-policy clipped surrogate. That did not precisely describe the configured TRL objective. It was corrected to TRL 1.20's sample standard deviation and its one-iteration on-policy DAPO normalization. `tests/test_trl_objective_integration.py` calls the installed TRL 1.20 `_compute_loss` path with controlled leaf log probabilities and compares both scalar losses and per-token gradients to the independent function. It covers unequal response lengths, right padding, zero-variance reward groups, and a two-microbatch accumulation window. The installed-version test suite passes all 38 tests. If the pinned TRL version or production objective changes, the assertions fail instead of silently presenting a stale equation.
+
+The untouched model naturally emitted boxed answers even when the first prompt requested a `Final answer:` line. Its 64 preserved generations initially scored as format failures, revealing a parser/prompt mismatch rather than a model-quality result. The correction added strict single-box parsing, changed future prompts and SFT targets to that same protocol, and rescored the preserved generations separately—without regenerating or relabelling the original output. This parser correction does not change the configured training objective.
+
+A later artifact check found that `generate(num_return_sequences=4)` right-pads every sampled sequence to the longest response in its group. The first evaluator counted that padding as response tokens, although decoded answers and rewards were unaffected. `completion_token_span` now stops at the first EOS (Qwen uses the same ID for padding), with a focused regression test. The affected signal-run token counts are not used as throughput evidence; baseline single-completion lengths and TRL's active completion masks remain exact.
+
+An earlier data-loading call requested the train split through the repository builder. Datasets returned only train rows to the code, but also materialized the public test parquet in its cache. Preparation now downloads the immutable train parquet by filename and opens it through the Parquet loader, so the official test split is neither loaded nor inspected.
+
+The first SFT allocation failed before any optimizer update because its audit expected TRL's temporary `completion_mask` to remain in the prepared dataset. Inspection of the installed TRL 1.20 source showed that TRL intentionally consumes that mask while building `labels` and then removes the column. The corrected audit treats retained labels as the production loss mask, checks a contiguous `-100` prompt prefix and supervised completion suffix, and collates two unequal sequences to verify that attention-mask padding also has label `-100`. The training objective itself was unchanged, and the failed 60 GPU-seconds remain in the budget ledger.
+
+The corrected SFT retry reached its first forward pass, where Triton's fused RMSNorm compilation tried to write under the already-full home quota and failed. `slurm/common.sh` now routes both Triton and PyTorch extension caches to project scratch. The second failed allocation (67 seconds) is also retained in the ledger; no optimizer update occurred in either failed attempt.
+
+The next SFT allocation completed all training, checkpointing, and saving, then failed only because an in-memory versus reloaded BF16 logit tolerance was too tight. The completed artifacts were reused: `scripts/verify_sft_artifact.py` proved that the pre-save, checkpoint-15, and final reload adapter digests are identical, the two saved safetensor hashes match, fresh-load logits match exactly, and checkpoint steps 5→15 retain optimizer/scheduler state. No training was repeated for this verification.
+
+The first GRPO summary reported two-token prompts because `apply_chat_template(..., return_dict=True)` was measured with `len(result)`, which counts dictionary keys. `validate_prompt_lengths` now reads `result["input_ids"]`; regression tests cover the return shape. A CPU-only correction over the exact selected rows records the real 104–188 token range, so no GPU rerun was needed.
+
+## What the production GRPO result means
+
+The separate signal run found four mixed groups among 32 prompts, but the five newly sampled groups after SFT were all correct. TRL correctly produced zero advantages, zero loss, and no adapter change. This verifies the zero-variance path and exposes a task-signal blocker; it does not verify a production parameter update. The controlled installed-TRL tests still verify the non-zero gradient equation for mixed rewards. Running more seeds simply to obtain an update would bias the smoke result, so the main comparison remains behind a post-SFT reward-variation gate.
+
+## Freeze and checkpoint boundaries
+
+The SFT smoke run starts with a fresh LoRA adapter, stops after step 5 with a full Trainer checkpoint, and resumes the same run to step 15 with optimizer and scheduler state. Its final adapter is saved and reloaded onto a fresh base model; fixed-input logits must agree within the recorded tolerance. GRPO then loads that SFT adapter once with `is_trainable=True`. A frozen-base probe must remain byte-for-byte unchanged, while the adapter digest must change when mixed rewards provide a learning signal.
+
+These smoke artifacts verify implementation paths. They are not evidence that either SFT or GRPO improves mathematical reasoning.
