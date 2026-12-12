@@ -72,10 +72,11 @@
     "planned": {
       "main_original_eval": 40,
       "main_sft": 30,
+      "main_sft_intermediate_eval": 30,
       "main_sft_eval": 40,
       "post_sft_signal": 45,
       "main_grpo_live_check": 25
     },
-    "planned_total_gpu_minutes": 180
+    "planned_total_gpu_minutes": 210
   }
 }

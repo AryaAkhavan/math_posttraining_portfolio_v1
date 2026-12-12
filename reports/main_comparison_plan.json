@@ -1,0 +1,36 @@
+{
+  "status": "prepared_not_authorized",
+  "shared_sft_adapter": {
+    "path": "checkpoints/main_sft/final_adapter",
+    "expected_digest": "2f1a20b3eb7227434a1893a17208469457c09d0abcaabe043f98fd8ec2b17c8e"
+  },
+  "fixed_data": {
+    "main_validation_examples": 256,
+    "main_validation_ids_sha256": "e5ca7f914c6727a011cffe57ae433a79dc933aeaf3dc48fdb17fb4ff85b70359",
+    "main_grpo_prompt_examples": 256,
+    "main_grpo_prompt_seed": 43,
+    "main_grpo_ids_sha256": "6c3e084267e567edf722037ec1b95f55112a8c315ae114672f663874fc68c09e",
+    "continued_sft_order_examples": 7217,
+    "continued_sft_order_seed": 44,
+    "continued_sft_ids_sha256": "a0b2900d47334563764365163ccbc6450628d0ea4f96b013aff8b1ac95023578"
+  },
+  "compute": {
+    "already_allocated_gpu_seconds": 6659,
+    "remaining_authorized_gpu_seconds": 7741,
+    "comparison_static_max_gpu_seconds": 7200,
+    "worst_case_cumulative_gpu_seconds": 13859,
+    "safety_margin_gpu_seconds": 541,
+    "phase_max_minutes": {
+      "main_grpo": 25,
+      "main_continued_sft": 25,
+      "main_grpo_eval": 35,
+      "main_continued_sft_eval": 35
+    }
+  },
+  "operational_screen": {
+    "criterion": "at least 8 mixed groups among 64 with no unresolved scoring or grouping bug",
+    "observed_mixed_groups": 22,
+    "passes": true,
+    "timing_note": "later operational decision; outcomes were inspected before this threshold was supplied"
+  }
+}

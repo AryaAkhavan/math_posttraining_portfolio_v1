@@ -1,0 +1,137 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{pgfplots}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\pgfplotsset{compat=1.18}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black}
+\setlist{nosep,leftmargin=*}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\title{\vspace{-1.8em}\textbf{Post-training Mathematical Reasoning\\Under a Fixed Compute Budget}}
+\author{Technical report draft v1}
+\date{12 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.4em}
+\textbf{Status.} The shared SFT stage, reward diagnostic, and bounded live-GRPO check are complete. The compute-matched continuation arms are executable but not authorized or run. Empty result cells are intentional.
+
+\section{Question and setup}
+
+This study asks: \emph{after a shared supervised fine-tuning stage, what does GRPO add relative to spending comparable GPU time on continued SFT?} It uses Qwen2.5-Math-1.5B-Instruct, LoRA adapters, and GSM8K. Model, tokenizer, and dataset revisions are immutable. Development loads only the official TRAIN parquet; a duplicate-group-aware seed-42 split reserves 256 questions for deterministic validation and leaves 7,217 for training. The official test split remains unopened.
+
+Every endpoint uses the same question-only prompt, strict single terminal numeric \verb|\boxed{...}| parser, exact numeric reward, deterministic decoding, and 1,024-token cap. The common SFT adapter starts from the original model and consumes 2,048 fixed examples once: 128 updates, microbatch 1, accumulation 16, completion-only loss, maximum length 1,536, learning rate $2\times10^{-4}$, and rank-16/alpha-32 LoRA on q/k/v/o projections. Both future continuations must assert this adapter's digest. The 32-update feasibility adapter is separate.
+
+Compute matching uses measured allocated GPU-seconds on one NVIDIA L40S, not update counts. It includes job setup, loading, generation or SFT work, rewards, optimizer updates, and saving. Queue time and endpoint evaluation are excluded and reported separately.
+
+\section{Implementation}
+
+The repository implements stable data IDs and splits, prompt/target construction, strict answer parsing, binary rewards, endpoint aggregation, paired statistics, GPU-ledger checks, and training audits. TRL 1.20 supplies production SFT/GRPO training, generation, token log probabilities, clipped ratios, optimizer state, and accumulation. PEFT supplies LoRA insertion, freezing, saving, and reloading.
+
+For four rewards $r$, the independently tested reference uses
+\[
+A_i=\frac{r_i-\mathrm{mean}(r)}{\mathrm{sample\_std}(r)+10^{-4}}.
+\]
+TRL broadcasts $A_i$ across active completion tokens. The completion mask has shape $(B,T)$ and excludes prompt and padding positions. With \texttt{loss\_type=dapo}, token-level importance ratios, one policy iteration, and $\beta=0$, active token losses are divided by the generation batch's active-token count. The on-policy ratio is numerically one but retains the policy gradient; reward and standardization are detached. Gradients reach only 4,358,144 LoRA parameters.
+
+Installed-version tests compare independent losses and leaf-log-probability gradients with TRL's real \texttt{\_compute\_loss}, covering unequal lengths, padding, uniform rewards, and gradient accumulation. This uses DAPO token normalization but is not complete DAPO: dynamic sampling, asymmetric clipping, and overlong-reward shaping are absent. GRPO was introduced in DeepSeekMath~\cite{deepseekmath}; DAPO later treated uniform-reward groups as an efficiency problem addressed by dynamic sampling~\cite{dapo}. Zero gradients for equal rewards follow that established centered objective.
+
+\section{Completed results}
+
+Main SFT completed 128 updates, processed 472,329 input tokens in 506.22 seconds, and allocated 572 seconds. The adapter changed, a frozen base probe did not, and a fresh reload matched the adapter digest. Peak allocated training memory was 3.30 GB.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Checkpoint & Accuracy & $\Delta$ vs. original & Mean tokens & Train alloc. & Eval alloc.\\
+\midrule
+Original & 242/256 (94.53\%) & --- & 313.9 & --- & 1,959 s\\
+Main SFT & 204/256 (79.69\%) & $-14.84$ pp & 82.5 & 572 s & 848 s\\
+Main SFT $\rightarrow$ GRPO & \textbf{not run} & --- & --- & --- & ---\\
+Main SFT $\rightarrow$ continued SFT & \textbf{not run} & --- & --- & --- & ---\\
+\bottomrule
+\end{tabular}
+\caption{Only completed checkpoints contain measurements. Both completed endpoints have zero truncations and technical failures.}
+\end{table}
+
+The planned fixed-64 checkpoint schedule was completed from preserved adapters without retraining. Correctness at updates 0, 32, 64, 96, and 128 was 60, 54, 54, 53, and 53 out of 64. The separate intermediate evaluations allocated 315, 255, and 225 seconds; all had zero technical failures. The decline was visible by update 32 and did not recover. These repeated measurements use the same questions, and the update-128 subset comes from the completed 256-row endpoint.
+
+Paired outcomes contain 43 original-only successes, five SFT-only successes, and 208 ties. A deterministic 10,000-resample paired bootstrap gives $-14.84$ points with a 95\% interval of $[-19.92,-9.77]$. This resamples fixed questions only and does not estimate training-seed variation.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+width=.78\linewidth,height=4.5cm,
+xlabel={Cumulative allocated GPU-hours},ylabel={Accuracy (\%)},
+xmin=1.0,xmax=1.6,ymin=70,ymax=100,grid=major,
+only marks,mark size=3pt,
+]
+\addplot[blue,mark=*] table[x=cumulative_gpu_hours,y=accuracy_percent,col sep=comma] {reports/figures/accuracy_vs_gpu.csv};
+\node[anchor=west,blue] at (axis cs:1.0872,94.53) {Original};
+\node[anchor=west,red!75!black] at (axis cs:1.4817,79.69) {Main SFT};
+\end{axis}
+\end{tikzpicture}
+\caption{Validation accuracy at actually evaluated checkpoints. Cumulative allocation retains earlier failed attempts. No curve or unevaluated point is imputed.}
+\end{figure}
+
+The fixed 64-prompt TRAIN diagnostic generated four samples each: 22 mixed groups (34.38\%), 36 all-correct, and six all-incorrect. Among 256 completions, 195 were correct, 253 format-valid, one truncated, and none technically failed. The new screen of at least 8/64 mixed groups is passed, but it was supplied after outcomes had been inspected and is therefore a later operational decision, not a prespecified statistical test.
+
+The separately fixed 32-group live check observed 19 mixed and 13 all-correct groups. This corresponded exactly to 19 finite nonzero-gradient updates and 13 zero-gradient updates. Nonzero gradient L2 norms were 0.2598--0.5937. The adapter digest changed and the frozen base did not. Training took 174.22 seconds within a 198-second allocation and peaked at 3.51 GB. It verifies production optimization, not held-out improvement.
+
+\begin{figure}[h]
+\centering
+\begin{minipage}{.28\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=4.2cm,ybar,ymin=0,ymax=70,ylabel={Mixed groups (\%)},symbolic x coords={Smoke,Live},xtick=data,nodes near coords]
+\addplot[fill=blue!60] coordinates {(Smoke,0) (Live,59.375)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.68\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=4.2cm,xlabel={Live-check update},ylabel={Gradient L2 norm},xmin=0,xmax=33,ymin=0,ymax=.65,grid=major,ybar interval]
+\addplot[fill=violet!70,draw=violet] table[x=update,y=gradient_l2_norm,col sep=comma] {reports/figures/grpo_gradient_norms.csv};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{Actual group variation and per-update adapter gradient norms. Stage 1 smoke had 0/5 mixed groups; the fixed live check had 19/32.}
+\end{figure}
+
+\section{Training diagnosis}
+
+The five-group Stage 1 sample was all-correct, correctly producing zero advantages and no update; it was too small to diagnose task suitability. The later outcome-independent probe demonstrated substantial variation, and the separate live run verified updates without choosing prompts by reward.
+
+The central completed modeling result is the SFT regression: generated tokens fell from 80,352 to 21,124 on identical questions while accuracy fell by 38. Future continuation results must be interpreted as recovery or further change from this particular shorter-output, regressed SFT policy, not as evidence that SFT is generally harmful.
+
+One substantive debugging investigation corrected the audit without changing the objective. TRL 1.20 consumes its temporary completion mask into labels and removes that column. The first audit wrongly expected it to remain and failed before an update. The correction treats retained labels as production truth, checks a contiguous $-100$ prompt prefix, and collates unequal sequences to verify padding labels are also $-100$. The failed 60 GPU-seconds remain recorded. Other preserved corrections route Triton caches to scratch, separate exact adapter equality from BF16 logit tolerance, and stop response-token counts at the first EOS in padded groups.
+
+\section{Remaining comparison, scope, and reproducibility}
+
+The comparison is prepared but not authorized. GRPO uses 256 uniformly sampled TRAIN prompts (seed 43), four samples, temperature 0.8, top-p 0.95, $\epsilon=0.2$, $\beta=0$, and one policy iteration. Continued SFT uses a separate seed-44 full-TRAIN permutation, completion-only loss, and learning rate $10^{-4}$. It stops at an optimizer boundary against measured GRPO allocation while reserving time to save. Both assert the common SFT digest.
+
+The remaining ceiling is 120 GPU-minutes: 25 per continuation and 35 per endpoint. Worst-case cumulative usage becomes 13,859 seconds, 541 below the four-hour cap. Failed jobs still count, stop the sequence, and are not automatically retried. After evaluation, all four outputs will be paired by question; accuracy, wins/losses/ties, fixed-question intervals, format, truncation, lengths, tokens, memory, continuation cost, and evaluation cost are reported. One seed cannot measure training-seed variation.
+
+This remains a development study on a TRAIN-derived validation reserve. Exact versions and commands are locked in \texttt{uv.lock} and \texttt{RUN\_MAIN\_COMPARISON.md}. Cumulative completed use is 6,659 seconds (1.8497 GPU-hours), leaving 7,741 seconds. No continuation is active or queued.
+
+A separate sealed plan evaluates all four frozen checkpoints once on all 1,319 documented GSM8K test examples~\cite{gsm8k}. Its point estimate is 6.4 GPU-hours and conservative ceiling 12 hours, separate from development and requiring new authorization.
+
+\begin{thebibliography}{9}
+\bibitem{deepseekmath} Z. Shao et al. \emph{DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models}. arXiv:2402.03300, 2024. \url{https://arxiv.org/abs/2402.03300}
+\bibitem{dapo} Q. Yu et al. \emph{DAPO: An Open-Source LLM Reinforcement Learning System at Scale}. arXiv:2503.14476, 2025. \url{https://arxiv.org/abs/2503.14476}
+\bibitem{gsm8k} OpenAI. \emph{GSM8K dataset card}. \url{https://huggingface.co/datasets/openai/gsm8k}
+\end{thebibliography}
+
+\end{document}

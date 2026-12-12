@@ -17,9 +17,11 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 
 class GrpoReferenceTests(unittest.TestCase):
     def test_reference_is_pinned_to_the_production_trainer_objective(self):
-        with (REPOSITORY_ROOT / "configs/stage1.json").open(encoding="utf-8") as handle:
-            grpo_config = json.load(handle)["grpo"]
-        assert_reference_matches_trainer_config(grpo_config)
+        configs = ["stage1.json", "followup.json", "main_comparison.json"]
+        for filename in configs:
+            with (REPOSITORY_ROOT / "configs" / filename).open(encoding="utf-8") as handle:
+                grpo_config = json.load(handle)["grpo"]
+            assert_reference_matches_trainer_config(grpo_config)
         changed = dict(grpo_config, loss_type="dr_grpo")
         with self.assertRaises(ValueError):
             assert_reference_matches_trainer_config(changed)

@@ -1,0 +1,1592 @@
+{
+  "endpoints": {
+    "main_sft": {
+      "accuracy": 0.796875,
+      "allocated_gpu_seconds": 848,
+      "correct": 204,
+      "examples": 256,
+      "format_valid": 256,
+      "generated_tokens": 21124,
+      "generation_elapsed_seconds": 788.4174746293575,
+      "mean_generated_tokens": 82.515625,
+      "median_generated_tokens": 75.0,
+      "peak_allocated_gpu_bytes": 3137834496,
+      "predictions_path": "results/main_sft/predictions.jsonl",
+      "technical_failures": 0,
+      "truncated": 0
+    },
+    "original": {
+      "accuracy": 0.9453125,
+      "allocated_gpu_seconds": 1959,
+      "correct": 242,
+      "examples": 256,
+      "format_valid": 254,
+      "generated_tokens": 80352,
+      "generation_elapsed_seconds": 1901.7046414841898,
+      "mean_generated_tokens": 313.875,
+      "median_generated_tokens": 292.0,
+      "peak_allocated_gpu_bytes": 3126126080,
+      "predictions_path": "results/main_original/predictions.jsonl",
+      "technical_failures": 0,
+      "truncated": 0
+    }
+  },
+  "paired_outcomes": {
+    "main_sft_vs_original": [
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02446-82d30c4ec37f",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-07160-de91c817fed9",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00644-2a33eff77792",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-04864-61adc03115b0",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00496-278730997c55",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-06167-764ea4ce04bc",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05941-8f2176df358c",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-06613-5bd18d953abf",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02944-6e3b85b5c84a",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-06491-1226282f2796",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-06752-39bb8f4620ff",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04197-fd4d4c498060",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": 0,
+        "id": "gsm8k-main-train-06272-0645bad651ea",
+        "reference_correct": false
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-06347-17365e48ca6c",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02430-adab2f132ace",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02784-000068776739",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-03714-420ef4bb01a9",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-03354-6703b3388993",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-01190-00ccde9270fa",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00240-5b4c15d45678",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00062-a57d51c51ccd",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05444-bc14d61ffb91",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-03285-e273ee4560b2",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05120-f8b443577fa2",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00711-2b36e1c6cc2a",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00278-e8b3d6f36f6b",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00802-012648d670ca",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00689-218d1329fcef",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02693-fe93b0af795a",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05295-dae55efe8b40",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-03265-4d52ebd6bd81",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-01883-c90254d60739",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": 0,
+        "id": "gsm8k-main-train-04621-200bb1e39f2b",
+        "reference_correct": false
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04611-45029a7b9d08",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02314-535f22308f68",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-01930-1e2457695387",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04541-1d59b135821b",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00172-b31f3ce63179",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-06081-e3bbaccc5b2e",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-06721-4632ddb5e667",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-06772-df7b7d12cfe8",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-01811-fb67fa277641",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05868-c7085a0d887b",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-01181-4edff2051563",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 1,
+        "id": "gsm8k-main-train-00400-24b25c972445",
+        "reference_correct": false
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-02116-f77233f8f2c1",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05522-2a7e81937f25",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02120-3eb88564cb59",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-01439-68fbd98db553",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04431-7753e8398815",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04486-75a43ea091b5",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-07023-5de3e4aaf9ba",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-02834-a4b320b6b106",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-06303-ddd68b6e9b86",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04709-f4b009ca5ab9",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05841-28f888fc4fad",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-00390-d721e3c2272a",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": 0,
+        "id": "gsm8k-main-train-02673-7f5230b23d60",
+        "reference_correct": false
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-06216-ffff0dca5dd2",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02431-7c3048b1a2c8",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-05319-d7f1eb0997ff",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00907-5c46be22e510",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-01445-2beb1afaa84f",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-01256-9101cd14a97b",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-01831-bea240b10344",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02273-188d022ba790",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-00777-caedf75951e5",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-03765-d03c2d04fcfc",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05055-f6c60c01031c",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04135-fd56e908f074",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04051-3166e4142af2",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04018-e77b1ba43a90",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05753-723b1c2ff863",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02837-ed44bb199aa4",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00342-64b9e16ba5a1",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00467-0a3a9a6040f3",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-02409-9dd915a3ff83",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04904-7db708497e6a",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00586-9ea4914f7ef3",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-07144-43f40cc0a612",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-06730-b6e94a798414",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00073-e511af532747",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-01382-aea083b32978",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05448-23d47db56747",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-03986-4d58171b104b",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05095-c757f1855173",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-06469-9df65aa6c950",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-07220-6b9c3da50861",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-00505-dbcd72a02bff",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05083-bfaf72e77b70",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05853-c14ff80f4dc3",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-05195-d11b0fdcf066",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-03253-9661d4065c78",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-06794-91968d82f204",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02991-6fb02e5dbbf6",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02424-5e8d4bc625a6",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00125-a75e8caa8e49",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00787-36e88bf8d027",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00346-046c8858ca73",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 1,
+        "id": "gsm8k-main-train-06647-2e1687b613bf",
+        "reference_correct": false
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-03273-79d5ea091ab5",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05842-e1c49b7d8818",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02467-e8a8c920d1f1",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02441-8f8909450297",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02886-e7b40be79d6f",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-01476-a512d80544d1",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05798-8384fa25b238",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-06706-0593bb2f281f",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02956-524006baed28",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-03504-97c486b425db",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-07384-8ce888faab58",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-07208-d2db6aa7ae14",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-06104-499bf6202418",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02675-a8efe5b3bc6f",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-00439-74c5a94794aa",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05915-5aae868dfed4",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-01529-3a0f928a2096",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05797-d5f2d13d48c3",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-03393-1338180f0f5e",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02754-75b77539d729",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-06331-b73bbcbafe1d",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-06075-d07f6e690fc8",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04138-be9b35a1af8e",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05375-cf267d89a8b6",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05020-04e287f9beee",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-04450-6aa616001592",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-07372-ce79617d303b",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02596-220d7687628a",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-07359-99fbab655455",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": 0,
+        "id": "gsm8k-main-train-00571-91d79f7903d9",
+        "reference_correct": false
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-01723-09dbb7e471be",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00397-6c164f1e6b06",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": 0,
+        "id": "gsm8k-main-train-03715-12cf258b169c",
+        "reference_correct": false
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-03256-951fa020787d",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-06358-9cf5898e9c06",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-06065-8e18c7502853",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": 0,
+        "id": "gsm8k-main-train-05527-35eaa448b830",
+        "reference_correct": false
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02752-6a98123ffe18",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00168-9c971dd05b9c",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02447-c8b341d81f81",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-07431-e75393fe58c5",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05761-11462604e9de",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-06840-3a93463768a4",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-01423-731ed85f6d02",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-01578-b84ae40bbfc0",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-05423-e1afec96c145",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-01912-ef8413e1c736",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04090-5d2685ced46c",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-03833-88984f041df2",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-05879-ace6e9d221e7",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05080-064789c98da5",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04483-78b3cea14ec0",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-03407-8ee25da739f7",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00323-87b8d68dfa35",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-01726-fbeb54aee62b",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-07141-9a92e62819aa",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02758-10e9d3cff6c8",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05815-21f864d599b0",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04183-c6e6eb2b961c",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-01966-205820d280ca",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-06357-675fc5b98ba2",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04653-ab868fb724d2",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-03123-f7ee6a8ce42a",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04999-f0ac2d3dde05",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 1,
+        "id": "gsm8k-main-train-00424-2c4d698a5a0f",
+        "reference_correct": false
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05726-8207ff090c00",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02432-5867a3aab7fb",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05698-2fed8e4ef05f",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00971-1a7cbe3c6e87",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04386-a274888978ba",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00959-0c1812f94c67",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00605-fbdf9af0a18d",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04847-896af67fbd95",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-06129-6aa124a9896b",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00465-f62231b714e6",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02374-75df58a66d76",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00100-2e8a5c630293",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-03522-321691f3fa3e",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02626-5dd10bad51ba",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-03975-185e0a7d3d92",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": 0,
+        "id": "gsm8k-main-train-03074-2415b1b742a1",
+        "reference_correct": false
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-06487-9eb87799d00e",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-03262-5047e01e6767",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-02155-4ae8ddc529f6",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04546-bd4c2a930563",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00740-28c71c46e632",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05392-5e9c4a1be6fe",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-03852-2a613de10fee",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-03532-4b09e1e99586",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04328-e296de88394f",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05226-94243058601b",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05498-ecbcfb33b467",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00860-17ad5f3a9110",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00355-a77919f37030",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05791-ee8b007da16e",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-03837-c6caa66243fb",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-04030-b263f89786db",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02667-477eadce93b7",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-06886-c3f7f3b5aa98",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": 0,
+        "id": "gsm8k-main-train-05794-ec85c5e5306d",
+        "reference_correct": false
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02796-4bef66224d16",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-07275-29dc0c005646",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04819-bc6049850ba3",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-01521-52e51a1fa805",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-01453-c694f752c6c9",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00634-ea61c5ba266b",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-03030-e0113d56bcbc",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-01991-3ac4e12fc3f7",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-01246-5c713483b3b2",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05608-9e0e1fed3dfe",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-02655-66f29761ddff",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-01055-fe9e3a079140",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-06959-441f6c6585fd",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-03709-661dae2689c2",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-02713-28192d214023",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-01005-a1af38852a27",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05064-6e3c76e4cf6b",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04342-919cdd9f5c30",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-06675-5796a6302a94",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05619-ff822ff2e4af",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-07344-35ee0507104e",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-04240-dc664261ae6f",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04440-36d04010b142",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-05918-fa4322a1f919",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00391-739803e77cce",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02307-0e9436d76075",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04233-691ff2a4bac1",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-01697-19ad863fbbc7",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02803-4f99e360f635",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-01223-272ce0b1ab8f",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-06475-5cb9375e3e0c",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04957-07bac4654c69",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": 0,
+        "id": "gsm8k-main-train-05015-30e56a8691f7",
+        "reference_correct": false
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00698-e894232f25d9",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-05313-2269d8b7f2fc",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 1,
+        "id": "gsm8k-main-train-07440-0a72b4841c5a",
+        "reference_correct": false
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00788-29f4dc098c01",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-00370-9c40d75ff316",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-07167-a1f80bd6ce69",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 1,
+        "id": "gsm8k-main-train-06709-2f4d0c729087",
+        "reference_correct": false
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-01108-2d48c589b6ad",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-06697-ae6e783eb030",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02352-1795b8b35489",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02329-c6d5f0221340",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-04504-59d47a23d727",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-02317-195035589c97",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04651-ab690994df5d",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-00676-d757b43e1baa",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-04419-9024784e21f6",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-07445-534cae445c86",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-06875-dcbe332bde04",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-03759-aea3c7439650",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-04747-3c9bff145f63",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-01923-d52fea1a7ac2",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": false,
+        "difference": -1,
+        "id": "gsm8k-main-train-04844-3034336136ee",
+        "reference_correct": true
+      },
+      {
+        "candidate_correct": true,
+        "difference": 0,
+        "id": "gsm8k-main-train-04808-3b4bf7a648f5",
+        "reference_correct": true
+      }
+    ]
+  },
+  "pairwise": {
+    "main_sft_minus_original": {
+      "candidate_losses": 43,
+      "candidate_minus_reference_accuracy": -0.1484375,
+      "candidate_wins": 5,
+      "examples": 256,
+      "paired_bootstrap_confidence": 0.95,
+      "paired_bootstrap_interval": [
+        -0.19921875,
+        -0.09765625
+      ],
+      "paired_bootstrap_samples": 10000,
+      "paired_bootstrap_seed": 20261220,
+      "ties": 208,
+      "uncertainty_scope": "fixed-question resampling only; does not estimate training-seed variability"
+    }
+  },
+  "reference": "original"
+}

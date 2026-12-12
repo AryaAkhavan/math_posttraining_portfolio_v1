@@ -26,3 +26,10 @@ artifacts/*
 huggingface/
 wandb/
 
+# LaTeX build intermediates; the report source and compiled PDF are tracked.
+reports/*.aux
+reports/*.fdb_latexmk
+reports/*.fls
+reports/*.log
+reports/*.out
+

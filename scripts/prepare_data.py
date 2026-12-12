@@ -170,6 +170,46 @@ def main() -> None:
             grpo_live_check_data,
         ]
 
+    # Freeze the full-comparison prompt order before either continuation runs.
+    # GRPO samples prompts uniformly without replacement. Continued SFT uses a
+    # separate seeded permutation of every TRAIN row and never reads rewards.
+    comparison_config_path = Path("configs/main_comparison.json")
+    comparison_files: list[Path] = []
+    if comparison_config_path.exists():
+        selections = read_json(comparison_config_path)["fixed_selections"]
+        main_grpo_ids = output_dir / "main_grpo_train_ids.json"
+        main_grpo_data = output_dir / "main_grpo_train.jsonl"
+        continued_sft_ids = output_dir / "main_continued_sft_train_ids.json"
+        continued_sft_data = output_dir / "main_continued_sft_train.jsonl"
+
+        grpo_ids = uniformly_selected_ids(
+            train,
+            count=selections["grpo_prompt_examples"],
+            seed=selections["grpo_prompt_seed"],
+        )
+        continued_ids = uniformly_selected_ids(
+            train,
+            count=len(train),
+            seed=selections["continued_sft_order_seed"],
+        )
+        grpo_by_id = {
+            row["example_id"]: row for row in read_jsonl(output_dir / "grpo_train.jsonl")
+        }
+        sft_by_id = {row["id"]: row for row in read_jsonl(output_dir / "sft_train.jsonl")}
+        write_json(main_grpo_ids, grpo_ids)
+        write_jsonl(main_grpo_data, (grpo_by_id[example_id] for example_id in grpo_ids))
+        write_json(continued_sft_ids, continued_ids)
+        write_jsonl(
+            continued_sft_data,
+            (sft_by_id[example_id] for example_id in continued_ids),
+        )
+        comparison_files = [
+            main_grpo_ids,
+            main_grpo_data,
+            continued_sft_ids,
+            continued_sft_data,
+        ]
+
     files = [
         output_dir / "train.jsonl",
         output_dir / "validation.jsonl",
@@ -178,6 +218,7 @@ def main() -> None:
         output_dir / "baseline_validation_ids.json",
         output_dir / "reward_signal_train_ids.json",
         *followup_files,
+        *comparison_files,
     ]
     write_json(
         output_dir / "split_metadata.json",

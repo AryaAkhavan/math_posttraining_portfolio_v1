@@ -11,6 +11,8 @@ The main branch consumed the fixed first 2,048 SFT rows exactly once: batch size
 - Warm-up took 7.96 seconds; the other 127 updates averaged 3.88 seconds. Peak CUDA memory was 3,298,975,232 allocated / 3,619,684,352 reserved bytes.
 - Checkpoints 32, 64, 96, and 128 and the final adapter are preserved. The earlier smoke adapter and checkpoints are separate and unchanged.
 
+The planned deterministic 64-row checkpoint schedule was completed from the preserved adapters without retraining. Correctness was 60/64 for the original model, then 54/64, 54/64, 53/64, and 53/64 at updates 32, 64, 96, and 128. The last value is the same 64-row subset extracted from the completed 256-row endpoint. The three separate intermediate jobs allocated 315, 255, and 225 seconds; all had zero technical failures.
+
 ## Same-ID endpoint evaluation
 
 Both checkpoints used the same 256 fixed validation IDs, current prompt, strict parser, deterministic generation, and 1,024-token cap.
@@ -32,7 +34,7 @@ The pre-registered diagnostic sampled four completions for each of 64 uniformly 
 - Format-valid: 253/256, so there were three parser/format failures. One completion was truncated. There were no technical failures.
 - Generation took 308.11 seconds for 23,246 generated tokens (75.45 tokens/second). Peak CUDA memory was 3,291,640,832 allocated / 3,569,352,704 reserved bytes. The allocation was 332 seconds.
 
-The development gate passed. The earlier five-group all-correct smoke sample was not evidence that the task was unsuitable; the broader fixed sample showed substantial group-relative variation.
+The later operational screen requires at least 8/64 mixed groups with no unresolved scoring or grouping bug, so 22/64 passes. Because this threshold was supplied after the outcome had been inspected, it is recorded as a later engineering decision rather than a prespecified statistical threshold. The earlier five-group all-correct smoke sample was not evidence that the task was unsuitable; the broader fixed sample showed substantial group-relative variation.
 
 ## Fixed 32-group GRPO live-update check
 
@@ -48,12 +50,12 @@ This run checks implementation only. It has no post-GRPO held-out evaluation and
 
 ## GPU budget
 
-Follow-up allocations were 1,959 seconds for the original endpoint, 572 for main SFT, 848 for the main-SFT endpoint, 332 for the signal diagnostic, and 198 for the GRPO live check: 3,909 seconds total.
+Follow-up allocations were 1,959 seconds for the original endpoint, 572 for main SFT, 795 for the three intermediate SFT checkpoint evaluations, 848 for the main-SFT endpoint, 332 for the signal diagnostic, and 198 for the GRPO live check: 4,704 seconds total.
 
-Including all Stage 1 allocations and failed attempts, cumulative usage is 5,864 one-GPU seconds, or 1.6289 GPU-hours. The four-hour ceiling is 14,400 seconds, leaving 8,536 seconds. No full continuation experiment was launched, and unrelated jobs were left untouched.
+Including all Stage 1 allocations and failed attempts, cumulative usage is 6,659 one-GPU seconds, or 1.8497 GPU-hours. The four-hour ceiling is 14,400 seconds, leaving 7,741 seconds. No full continuation experiment was launched, and unrelated jobs were left untouched.
 
 ## Recommendation
 
 The implementation and signal gates now pass, so the next separately approved experiment should be the already planned paired continuation from this exact main SFT adapter: 256 fixed GRPO prompt groups versus fixed-order continued SFT matched to the GRPO arm's measured allocated GPU-seconds, followed by the same 256-row endpoint for both checkpoints.
 
-Do not tune or replace the main SFT branch after seeing this validation regression; preserving it keeps the comparison pre-registered. Interpret the later result as whether RL can recover or improve from this particular regressed SFT policy relative to equal-compute additional SFT—not as a general claim that SFT is harmful. The 32-update measurement projects the 256-update GRPO training section to roughly 23 minutes; with compute-matched SFT and two endpoint evaluations, use a conservative two-GPU-hour ceiling for that later comparison. A second seed remains conditional on the first comparison being informative and requires separate authorization.
+Do not tune or replace the main SFT branch after seeing this validation regression; preserving it keeps the comparison fixed. Interpret the later result as whether RL can recover or improve from this particular regressed SFT policy relative to equal-compute additional SFT—not as a general claim that SFT is harmful. The 32-update measurement projects the 256-update GRPO training section to roughly 23 minutes. The executable comparison retains a 120-minute static ceiling; it fits the current authorization by 541 seconds, so any failed allocation must stop the sequence rather than trigger an automatic retry. A second seed remains conditional on the first comparison being informative and requires separate authorization.

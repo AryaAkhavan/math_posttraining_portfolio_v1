@@ -14,6 +14,8 @@ from math_posttraining.io import read_json, read_jsonl, write_json, write_jsonl
 from math_posttraining.rewards import completion_text, exact_answer_reward
 from math_posttraining.training_audit import (
     FiniteTrainingCallback,
+    adapter_digest,
+    assert_adapter_digest,
     frozen_parameter_probe,
     summarize_update_timings,
     trainable_parameter_summary,
@@ -257,6 +259,15 @@ def main() -> None:
     )
     torch.cuda.synchronize()
     model_load_elapsed = time.perf_counter() - model_load_started
+    source_adapter_digest = adapter_digest(model)
+    expected_source_digest = config.get("shared_sft_adapter", {}).get(
+        "expected_digest"
+    )
+    assert_adapter_digest(
+        actual_digest=source_adapter_digest,
+        expected_digest=expected_source_digest,
+        artifact_name="GRPO source adapter",
+    )
     if any(parameter.requires_grad for name, parameter in model.named_parameters() if "lora_" not in name):
         raise AssertionError("a frozen base parameter became trainable")
     parameter_summary = trainable_parameter_summary(model)
@@ -352,6 +363,7 @@ def main() -> None:
         {
             "artifact_label": grpo.get("artifact_label", "GRPO_SMOKE_TEST_ONLY"),
             "source_sft_adapter": args.sft_adapter,
+            "source_sft_adapter_digest": source_adapter_digest,
             "sft_adapter_loaded_once_and_trainable": True,
             "global_step": trainer.state.global_step,
             "parameter_summary": parameter_summary,

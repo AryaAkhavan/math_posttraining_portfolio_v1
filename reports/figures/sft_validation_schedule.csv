@@ -1,0 +1,6 @@
+optimizer_update,correct,examples,accuracy_percent,format_valid,truncated,technical_failures,allocation_seconds
+0,60,64,93.75,63,0,0,
+32,54,64,84.375,63,1,0,315
+64,54,64,84.375,64,0,0,255
+96,53,64,82.8125,64,0,0,225
+128,53,64,82.8125,64,0,0,

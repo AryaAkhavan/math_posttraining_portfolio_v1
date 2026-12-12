@@ -4,7 +4,7 @@ This is a measured, conditional development plan—not authorization to launch t
 
 ## Authorized bounded follow-up
 
-Before the full comparison, run only the original 256-row endpoint, the 2,048-example main SFT branch, its matching 256-row endpoint, and the fixed 64-prompt post-SFT signal diagnostic. If that diagnostic contains any mixed reward group, complete the separately fixed 32-prompt GRPO live-update check from the main SFT adapter. This diagnostic verifies whether production nonzero gradients change adapter parameters; it does not authorize either 256-update continuation arm below. The fixed selection seeds, hashes, and 180-minute maximum are recorded in `configs/followup.json` and `reports/followup_plan.json`.
+Before the full comparison, run only the original 256-row endpoint, the 2,048-example main SFT branch, its planned fixed-64 checkpoint evaluations, its matching 256-row endpoint, and the fixed 64-prompt post-SFT signal diagnostic. If that diagnostic contains any mixed reward group, complete the separately fixed 32-prompt GRPO live-update check from the main SFT adapter. This diagnostic verifies whether production nonzero gradients change adapter parameters; it does not authorize either 256-update continuation arm below. Fixed selections and hashes are recorded in `reports/followup_plan.json`; the completed 210-minute phase ceiling, including the three checkpoint evaluations, is recorded in `configs/followup.json`.
 
 ## Fixed comparison
 
@@ -16,7 +16,7 @@ Before the full comparison, run only the original 256-row endpoint, the 2,048-ex
    - 128 optimizer updates;
    - intermediate deterministic evaluation on 64 fixed validation IDs every 32 updates, then all 256 at the endpoint.
 3. Before GRPO, run a pre-registered signal gate on 64 uniformly seed-selected TRAIN-only prompts from the post-SFT policy: four completions, temperature 0.8, top-p 0.95, 1,024-token cap, and the same exact reward. Do not reorder or choose these gate IDs by outcome.
-4. Only if the gate shows useful mixed-group frequency with no parser/truncation fault, branch both continuations from the exact same main SFT adapter:
+4. The operational screen is at least 8 mixed groups among all 64 groups with no unresolved scoring or grouping bug. Only if it passes, branch both continuations from the exact same main SFT adapter:
    - SFT-to-GRPO: 256 uniformly seed-selected training prompts, four completions each, one update per prompt group, DAPO loss, group reward scaling, token importance ratios, epsilon 0.2, beta 0, and one policy iteration.
    - Continued SFT: fixed seeded training order, completion-only loss, learning rate 1e-4, stopped when its measured allocated GPU-seconds equal the GRPO continuation.
 5. Evaluate original, main SFT, SFT-to-GRPO, and continued-SFT on the same 256 validation IDs with the same prompt, parser, 1,024-token cap, and generation implementation.
@@ -37,7 +37,8 @@ Equal optimizer-step counts are not equal compute. Each arm records GPU-seconds,
 - Original and main-SFT endpoints used the same 256 IDs. They took 1,959 and 848 allocated seconds respectively; correctness was 242/256 and 204/256.
 - The fixed 64-group post-SFT gate found 22 mixed, 36 all-correct, and six all-incorrect groups. Three of 256 samples were format-invalid, one was truncated, and none failed technically.
 - The fixed 32-group GRPO check took 174.22 training seconds and 198 allocated seconds. Nineteen mixed groups produced nineteen nonzero-gradient updates and a changed adapter digest; all 32 groups completed.
-- Cumulative Stage 1 plus follow-up allocation is 5,864 seconds (1.6289 GPU-hours).
+- The fixed 64-row SFT schedule scored 60, 54, 54, 53, and 53 correct at updates 0, 32, 64, 96, and 128. The three separate intermediate evaluations allocated 315, 255, and 225 seconds.
+- Cumulative Stage 1 plus follow-up allocation is 6,659 seconds (1.8497 GPU-hours).
 
 ## Original pre-follow-up estimate
 
@@ -64,4 +65,6 @@ If the central comparison is informative and another roughly 3–5 GPU-hours is 
 
 The implementation and signal gates have passed, but the full continuation arms remain unlaunched. Stage 1's five all-correct smoke groups correctly produced no update; the broader outcome-independent follow-up found 22/64 mixed groups, and the fixed 32-group check then produced 19 nonzero-gradient updates and a real adapter change.
 
-The next separately approved run should preserve this exact main SFT checkpoint and execute only the paired continuations: 256 fixed GRPO groups, then fixed-order continued SFT matched to the GRPO allocation, then one identical 256-row endpoint per continuation. The 32-update measurement projects roughly 23 training minutes for 256 GRPO updates. A concrete one-GPU ceiling is 120 minutes: 25 minutes for GRPO, the same allocation for continued SFT, and 35 minutes for each endpoint. Do not tune the main SFT branch after its observed validation regression, and do not treat the live-update check as held-out evidence.
+The 8/64 threshold was supplied after the 22/64 probe outcome had already been inspected. It is therefore recorded as a later operational engineering decision, not a prespecified significance threshold.
+
+The next separately approved run should preserve this exact main SFT checkpoint and execute only the paired continuations: 256 fixed GRPO groups, then fixed-order continued SFT matched to the GRPO allocation, then one identical 256-row endpoint per continuation. The executable boundary is in `configs/main_comparison.json` and `RUN_MAIN_COMPARISON.md`; prompt/order hashes are in `reports/main_comparison_plan.json`. The 32-update measurement projects roughly 23 training minutes for 256 GRPO updates. A concrete one-GPU ceiling is 120 minutes: 25 minutes for GRPO, the same allocation for continued SFT, and 35 minutes for each endpoint. Do not tune the main SFT branch after its observed validation regression, and do not treat the live-update check as held-out evidence.

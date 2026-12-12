@@ -1,0 +1,98 @@
+{
+  "status": "prepared_not_authorized",
+  "model": {
+    "id": "Qwen/Qwen2.5-Math-1.5B-Instruct",
+    "license": "Apache-2.0",
+    "revision": "aafeb0fc6f22cbf0eaeed126eff8be45b0360a35",
+    "tokenizer_revision": "aafeb0fc6f22cbf0eaeed126eff8be45b0360a35"
+  },
+  "shared_sft_adapter": {
+    "path": "checkpoints/main_sft/final_adapter",
+    "expected_digest": "2f1a20b3eb7227434a1893a17208469457c09d0abcaabe043f98fd8ec2b17c8e"
+  },
+  "evaluation": {
+    "baseline_seed": 20261211,
+    "completion_max_tokens": 1024,
+    "validation_ids": "data/main_validation_ids.json",
+    "validation_examples": 256
+  },
+  "fixed_selections": {
+    "grpo_prompt_examples": 256,
+    "grpo_prompt_seed": 43,
+    "continued_sft_order_seed": 44
+  },
+  "grpo": {
+    "artifact_label": "MAIN_GRPO_COMPARISON_ARM",
+    "beta": 0.0,
+    "epsilon": 0.2,
+    "gradient_accumulation_steps": 1,
+    "importance_sampling_level": "token",
+    "learning_rate": 0.00001,
+    "loss_type": "dapo",
+    "mask_truncated_completions": false,
+    "max_completion_length": 1024,
+    "max_prompt_length": 512,
+    "max_steps": 256,
+    "multi_objective_aggregation": "sum_then_normalize",
+    "num_generations": 4,
+    "num_iterations": 1,
+    "per_device_train_batch_size": 4,
+    "scale_rewards": "group",
+    "seed": 20261218,
+    "temperature": 0.8,
+    "top_p": 0.95,
+    "train_examples": 256
+  },
+  "sft": {
+    "artifact_label": "COMPUTE_MATCHED_CONTINUED_SFT_ARM",
+    "completion_only_loss": true,
+    "expected_source_adapter_digest": "2f1a20b3eb7227434a1893a17208469457c09d0abcaabe043f98fd8ec2b17c8e",
+    "gradient_accumulation_steps": 16,
+    "learning_rate": 0.0001,
+    "max_length": 1536,
+    "max_steps": 450,
+    "per_device_train_batch_size": 1,
+    "save_reserve_seconds": 45,
+    "save_steps": 450,
+    "seed": 20261219,
+    "train_examples": 7217
+  },
+  "lora": {
+    "alpha": 32,
+    "dropout": 0.0,
+    "rank": 16,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ]
+  },
+  "compute_accounting": {
+    "included": [
+      "common job setup",
+      "model and adapter loading",
+      "rollout generation or SFT forward/backward",
+      "reward calculation",
+      "optimizer updates",
+      "checkpoint saving"
+    ],
+    "excluded": [
+      "queue time",
+      "endpoint evaluation jobs"
+    ],
+    "match_rule": "continued SFT targets the completed main GRPO job's allocated GPU-seconds; report the observed mismatch",
+    "same_hardware": "one NVIDIA L40S"
+  },
+  "gpu_budget": {
+    "limit_gpu_minutes": 240,
+    "one_gpu_only": true,
+    "planned": {
+      "main_grpo": 25,
+      "main_continued_sft": 25,
+      "main_grpo_eval": 35,
+      "main_continued_sft_eval": 35
+    },
+    "planned_total_gpu_minutes": 120
+  }
+}

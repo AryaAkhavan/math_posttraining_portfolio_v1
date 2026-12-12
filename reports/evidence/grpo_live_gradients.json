@@ -1,0 +1,167 @@
+{
+  "nonzero_updates": 19,
+  "source": "checkpoints/main_grpo_live_check/finite_training_audit.json",
+  "updates": [
+    {
+      "gradient_l2_norm": 0.0,
+      "nonzero": 0,
+      "update": 1
+    },
+    {
+      "gradient_l2_norm": 0.0,
+      "nonzero": 0,
+      "update": 2
+    },
+    {
+      "gradient_l2_norm": 0.0,
+      "nonzero": 0,
+      "update": 3
+    },
+    {
+      "gradient_l2_norm": 0.5548659497091711,
+      "nonzero": 1,
+      "update": 4
+    },
+    {
+      "gradient_l2_norm": 0.4863732726389313,
+      "nonzero": 1,
+      "update": 5
+    },
+    {
+      "gradient_l2_norm": 0.3372001155982445,
+      "nonzero": 1,
+      "update": 6
+    },
+    {
+      "gradient_l2_norm": 0.0,
+      "nonzero": 0,
+      "update": 7
+    },
+    {
+      "gradient_l2_norm": 0.45906641580745133,
+      "nonzero": 1,
+      "update": 8
+    },
+    {
+      "gradient_l2_norm": 0.0,
+      "nonzero": 0,
+      "update": 9
+    },
+    {
+      "gradient_l2_norm": 0.2598444509257688,
+      "nonzero": 1,
+      "update": 10
+    },
+    {
+      "gradient_l2_norm": 0.4437486447794898,
+      "nonzero": 1,
+      "update": 11
+    },
+    {
+      "gradient_l2_norm": 0.0,
+      "nonzero": 0,
+      "update": 12
+    },
+    {
+      "gradient_l2_norm": 0.28211856787792655,
+      "nonzero": 1,
+      "update": 13
+    },
+    {
+      "gradient_l2_norm": 0.31659719975712275,
+      "nonzero": 1,
+      "update": 14
+    },
+    {
+      "gradient_l2_norm": 0.5936701567588809,
+      "nonzero": 1,
+      "update": 15
+    },
+    {
+      "gradient_l2_norm": 0.0,
+      "nonzero": 0,
+      "update": 16
+    },
+    {
+      "gradient_l2_norm": 0.4212192076504826,
+      "nonzero": 1,
+      "update": 17
+    },
+    {
+      "gradient_l2_norm": 0.5717420604445056,
+      "nonzero": 1,
+      "update": 18
+    },
+    {
+      "gradient_l2_norm": 0.28607022923400677,
+      "nonzero": 1,
+      "update": 19
+    },
+    {
+      "gradient_l2_norm": 0.0,
+      "nonzero": 0,
+      "update": 20
+    },
+    {
+      "gradient_l2_norm": 0.46174674174246577,
+      "nonzero": 1,
+      "update": 21
+    },
+    {
+      "gradient_l2_norm": 0.0,
+      "nonzero": 0,
+      "update": 22
+    },
+    {
+      "gradient_l2_norm": 0.31206248147368165,
+      "nonzero": 1,
+      "update": 23
+    },
+    {
+      "gradient_l2_norm": 0.0,
+      "nonzero": 0,
+      "update": 24
+    },
+    {
+      "gradient_l2_norm": 0.0,
+      "nonzero": 0,
+      "update": 25
+    },
+    {
+      "gradient_l2_norm": 0.0,
+      "nonzero": 0,
+      "update": 26
+    },
+    {
+      "gradient_l2_norm": 0.5456125275737854,
+      "nonzero": 1,
+      "update": 27
+    },
+    {
+      "gradient_l2_norm": 0.4175124718153159,
+      "nonzero": 1,
+      "update": 28
+    },
+    {
+      "gradient_l2_norm": 0.429010838567348,
+      "nonzero": 1,
+      "update": 29
+    },
+    {
+      "gradient_l2_norm": 0.45749452204942653,
+      "nonzero": 1,
+      "update": 30
+    },
+    {
+      "gradient_l2_norm": 0.0,
+      "nonzero": 0,
+      "update": 31
+    },
+    {
+      "gradient_l2_norm": 0.3124805327794813,
+      "nonzero": 1,
+      "update": 32
+    }
+  ],
+  "zero_updates": 13
+}

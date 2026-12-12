@@ -12,7 +12,7 @@
   "optimizer_updates": 128,
   "per_device_train_batch_size": 1,
   "planning_range_training_minutes": [10, 16],
-  "status": "ready_not_launched",
+  "status": "complete",
   "train_examples": 2048,
   "endpoint_validation_examples": 256,
   "intermediate_validation_examples": 64,

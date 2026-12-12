@@ -6,7 +6,7 @@ This repository is an educational mathematical-reasoning post-training project. 
 
 - Follow the clarity conventions of Stanford CS336: small, clearly named functions; explicit inputs and outputs; direct control flow; and focused correctness tests.
 - State important tensor shapes, mask semantics, reductions, and gradient paths next to the relevant operation. Explain non-obvious ordering, detaching, and normalization choices.
-- Keep configuration values explicit and make the path from `configs/stage1.json` to each training entry point easy to trace.
+- Keep configuration values explicit and make the path from `configs/stage1.json`, `configs/followup.json`, or `configs/main_comparison.json` to each training entry point easy to trace.
 - Keep data preparation, reward/evaluation, and training code in a small number of logically organized modules. Avoid generic internal frameworks, unnecessary inheritance, and excessive tiny files.
 - Use TRL and PEFT for production SFT and GRPO. Educational PyTorch reference functions must match the objective configured for the production trainer and must fail clearly if that configuration changes.
 - Prefer focused tests for token alignment, prompt/completion and padding masks, reward grouping, zero-variance groups, loss normalization, padding invariance, and gradient flow.

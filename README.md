@@ -26,13 +26,22 @@ A machine-readable lightweight summary is in [reports/stage1_summary.json](repor
 |---|---:|---|
 | Original endpoint | 242/256 correct (94.53%) | Fixed development-validation reference |
 | Main SFT endpoint | 204/256 correct (79.69%) | SFT regressed by 14.84 points and shortened responses sharply |
+| SFT fixed-64 schedule | 60, 54, 54, 53, 53 correct at updates 0, 32, 64, 96, 128 | The decline appeared by update 32 and did not recover |
 | Post-SFT signal | 22 mixed, 36 all-correct, 6 all-incorrect groups | The fixed 64-group diagnostic found substantial RL signal |
 | Fixed GRPO live check | 19/32 mixed; 19 nonzero-gradient updates | The adapter changed and the frozen base did not |
-| Cumulative GPU allocation | 5,864 seconds (1.6289 GPU-hours) | Stage 1, failures, and the full bounded follow-up included |
+| Cumulative GPU allocation | 6,659 seconds (1.8497 GPU-hours) | Stage 1, failures, and the full bounded follow-up included |
 
 The GRPO live check completed all 32 prompts fixed before outcomes were observed. It verifies production gradients and parameter updates, not improved held-out performance; no post-GRPO endpoint was run. The main SFT regression is equally important: a later comparison would test whether GRPO recovers from this particular SFT policy better than equal-compute additional SFT.
 
 See [FOLLOWUP_REPORT.md](FOLLOWUP_REPORT.md) and [reports/followup_results.json](reports/followup_results.json) for timings, memory, parsing/truncation counts, and the measured next-step recommendation.
+
+![Validation accuracy at completed checkpoints](reports/figures/accuracy_vs_gpu.svg)
+
+## My contribution
+
+I built and audited the end-to-end development pipeline: immutable TRAIN-only data preparation, stable prompt IDs, strict answer parsing and reward alignment, completion-only LoRA SFT with real checkpoint resumption, exact installed-TRL loss/gradient tests, production GRPO tensor and parameter audits, append-only GPU accounting, paired endpoint analysis, and one-GPU Slurm entry points. I also preserved failed attempts and corrected the masking, cache, BF16 reload, prompt-length, and padded-generation audits without changing the configured training objective.
+
+The versioned technical report is available as [Markdown](reports/Posttraining_Mathematical_Reasoning_Fixed_Compute_2026-12-12_v1.md) and a [compiled PDF](reports/Posttraining_Mathematical_Reasoning_Fixed_Compute_2026-12-12_v1.pdf). The unlaunched controlled comparison is fully specified in [RUN_MAIN_COMPARISON.md](RUN_MAIN_COMPARISON.md), with its sealed one-time test protocol in [FINAL_TEST_PLAN.md](FINAL_TEST_PLAN.md).
 
 ## Frozen inputs
 
@@ -73,7 +82,7 @@ Run only one project job at a time and record every completed or failed allocati
 .venv/bin/python scripts/gpu_budget.py status
 ```
 
-The Stage 1 scripts are `baseline.sbatch`, `reward_signal.sbatch`, `sft_smoke.sbatch`, `sft_verify.sbatch`, and `grpo_smoke.sbatch`. The bounded follow-up scripts are `main_original_eval.sbatch`, `main_sft.sbatch`, `main_sft_eval.sbatch`, `post_sft_signal.sbatch`, and conditionally `main_grpo_live_check.sbatch`. See the configs before submitting: time limits and phase names are deliberately explicit.
+The Stage 1 scripts are `baseline.sbatch`, `reward_signal.sbatch`, `sft_smoke.sbatch`, `sft_verify.sbatch`, and `grpo_smoke.sbatch`. The bounded follow-up scripts are `main_original_eval.sbatch`, `main_sft.sbatch`, `main_sft_intermediate_eval.sbatch`, `main_sft_eval.sbatch`, `post_sft_signal.sbatch`, and conditionally `main_grpo_live_check.sbatch`. See the configs before submitting: time limits and phase names are deliberately explicit.
 
 The measured follow-up is reproduced sequentially—never submit these concurrently:
 

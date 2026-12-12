@@ -1,0 +1,3 @@
+checkpoint,cumulative_gpu_seconds,cumulative_gpu_hours,accuracy_percent
+Original,3914,1.0872222222222223,94.53125
+Main SFT,5334,1.4816666666666667,79.6875

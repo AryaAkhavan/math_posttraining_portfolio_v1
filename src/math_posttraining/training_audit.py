@@ -34,6 +34,15 @@ def adapter_digest(model: torch.nn.Module) -> str:
     )
 
 
+def assert_adapter_digest(
+    *, actual_digest: str, expected_digest: str | None, artifact_name: str
+) -> None:
+    """Reject a continuation branch that loaded the wrong source adapter."""
+
+    if expected_digest is not None and actual_digest != expected_digest:
+        raise AssertionError(f"{artifact_name} digest does not match the frozen source")
+
+
 def frozen_parameter_probe(model: torch.nn.Module, sample_size: int = 2048) -> tuple[str, torch.Tensor]:
     for name, parameter in model.named_parameters():
         if not parameter.requires_grad and parameter.numel():
@@ -205,4 +214,43 @@ def stop_after_step_callback(step: int):
             return control
 
     return _StopAfterStepCallback()
+
+
+def should_stop_for_wall_clock(
+    *, elapsed_seconds: float, budget_seconds: float, save_reserve_seconds: float
+) -> bool:
+    """Return whether training should stop early enough to save its adapter."""
+
+    if budget_seconds <= 0:
+        raise ValueError("wall-clock budget must be positive")
+    if save_reserve_seconds < 0 or save_reserve_seconds >= budget_seconds:
+        raise ValueError("save reserve must be nonnegative and below the budget")
+    return elapsed_seconds >= budget_seconds - save_reserve_seconds
+
+
+def stop_before_wall_clock_budget_callback(
+    *, started_at: float, budget_seconds: float, save_reserve_seconds: float
+):
+    """Stop at an optimizer boundary while reserving time for artifact saving.
+
+    ``started_at`` is captured before model loading, so the budget includes
+    loading and training. The enclosing Slurm allocation additionally includes
+    common job setup and final saving; their measured mismatch is reported.
+    """
+
+    from transformers import TrainerCallback
+
+    class _StopBeforeWallClockBudgetCallback(TrainerCallback):
+        def on_step_end(self, args, state, control, **kwargs):
+            elapsed = time.perf_counter() - started_at
+            if should_stop_for_wall_clock(
+                elapsed_seconds=elapsed,
+                budget_seconds=budget_seconds,
+                save_reserve_seconds=save_reserve_seconds,
+            ):
+                control.should_save = True
+                control.should_training_stop = True
+            return control
+
+    return _StopBeforeWallClockBudgetCallback()
 
