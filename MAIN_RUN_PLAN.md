@@ -31,7 +31,15 @@ Equal optimizer-step counts are not equal compute. Each arm records GPU-seconds,
 - GRPO: model+adapter load took 2.02 seconds. Five updates took 97.82 seconds; warm update 26.69 seconds, later mean 17.44 seconds (10.64–21.08 range). The run processed 6,221 active completion tokens and peaked at 3.69 GB allocated / 4.18 GB reserved.
 - Stage 1 allocation, including failures, was 1,955 seconds (0.543 GPU-hours). Queue time is excluded from every runtime estimate.
 
-## Estimated one-seed runtime
+## Follow-up measurements
+
+- Main SFT completed 128 updates over exactly 2,048 examples in 506.22 training seconds and 572 allocated seconds. Non-warm updates averaged 3.88 seconds.
+- Original and main-SFT endpoints used the same 256 IDs. They took 1,959 and 848 allocated seconds respectively; correctness was 242/256 and 204/256.
+- The fixed 64-group post-SFT gate found 22 mixed, 36 all-correct, and six all-incorrect groups. Three of 256 samples were format-invalid, one was truncated, and none failed technically.
+- The fixed 32-group GRPO check took 174.22 training seconds and 198 allocated seconds. Nineteen mixed groups produced nineteen nonzero-gradient updates and a changed adapter digest; all 32 groups completed.
+- Cumulative Stage 1 plus follow-up allocation is 5,864 seconds (1.6289 GPU-hours).
+
+## Original pre-follow-up estimate
 
 - Four 256-example endpoint evaluations: point estimate 120 generation minutes; planning range 100–160 minutes because the other checkpoints' response distributions are unknown.
 - Three intermediate 64-example SFT evaluations: about 22.5 minutes; plan 18–30 minutes.
@@ -54,4 +62,6 @@ If the central comparison is informative and another roughly 3–5 GPU-hours is 
 
 ## Promotion decision
 
-The main GRPO arm is currently blocked. Stage 1 found 4/32 mixed groups before SFT but 0/5 in the production run after SFT, yielding zero advantages and no update. Run the fixed 64-prompt post-SFT gate above before allocating the continuation arms. If it is again nearly uniform, stop and report that the model/task/reward combination lacks useful group-relative signal. Reassessing task difficulty would require a separately approved scope; it must not be disguised as a parser tweak or extra seed search.
+The implementation and signal gates have passed, but the full continuation arms remain unlaunched. Stage 1's five all-correct smoke groups correctly produced no update; the broader outcome-independent follow-up found 22/64 mixed groups, and the fixed 32-group check then produced 19 nonzero-gradient updates and a real adapter change.
+
+The next separately approved run should preserve this exact main SFT checkpoint and execute only the paired continuations: 256 fixed GRPO groups, then fixed-order continued SFT matched to the GRPO allocation, then one identical 256-row endpoint per continuation. The 32-update measurement projects roughly 23 training minutes for 256 GRPO updates. A concrete one-GPU ceiling is 120 minutes: 25 minutes for GRPO, the same allocation for continued SFT, and 35 minutes for each endpoint. Do not tune the main SFT branch after its observed validation regression, and do not treat the live-update check as held-out evidence.

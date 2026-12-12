@@ -1,0 +1,76 @@
+{
+  "status": "complete",
+  "scope": "bounded development diagnostic; full comparison not launched",
+  "endpoint_evaluation": {
+    "fixed_validation_examples": 256,
+    "original": {
+      "correct": 242,
+      "correctness_rate": 0.9453125,
+      "format_valid": 254,
+      "truncated": 0,
+      "technical_failures": 0,
+      "generated_tokens": 80352,
+      "generation_seconds": 1901.7046414841898,
+      "peak_allocated_gpu_bytes": 3126126080
+    },
+    "main_sft": {
+      "correct": 204,
+      "correctness_rate": 0.796875,
+      "format_valid": 256,
+      "truncated": 0,
+      "technical_failures": 0,
+      "generated_tokens": 21124,
+      "generation_seconds": 788.4174746293575,
+      "peak_allocated_gpu_bytes": 3137834496
+    },
+    "correctness_change_percentage_points": -14.84375
+  },
+  "main_sft_training": {
+    "fixed_examples": 2048,
+    "epochs": 1,
+    "optimizer_updates": 128,
+    "input_tokens": 472329,
+    "training_seconds": 506.21748425718397,
+    "trainable_adapter_parameters": 4358144,
+    "adapter_changed": true,
+    "frozen_base_probe_unchanged": true,
+    "fresh_reload_digest_exact": true,
+    "peak_allocated_gpu_bytes": 3298975232
+  },
+  "post_sft_signal": {
+    "train_only_prompt_groups": 64,
+    "completions_per_group": 4,
+    "mixed_groups": 22,
+    "all_correct_groups": 36,
+    "all_incorrect_groups": 6,
+    "correct_completions": 195,
+    "format_valid_completions": 253,
+    "truncated_completions": 1,
+    "technical_failures": 0,
+    "generation_seconds": 308.11010189540684,
+    "peak_allocated_gpu_bytes": 3291640832
+  },
+  "fixed_grpo_live_update_check": {
+    "prompt_groups": 32,
+    "completions_per_group": 4,
+    "mixed_groups": 19,
+    "all_correct_groups": 13,
+    "all_incorrect_groups": 0,
+    "nonzero_gradient_updates": 19,
+    "zero_gradient_updates": 13,
+    "nonzero_gradient_l2_min": 0.2598444509257688,
+    "nonzero_gradient_l2_max": 0.5936701567588809,
+    "active_completion_tokens": 10154,
+    "adapter_changed": true,
+    "frozen_base_probe_unchanged": true,
+    "training_seconds": 174.21598219498992,
+    "peak_allocated_gpu_bytes": 3507147776
+  },
+  "gpu_budget": {
+    "stage1_gpu_seconds": 1955,
+    "followup_gpu_seconds": 3909,
+    "cumulative_gpu_seconds": 5864,
+    "cumulative_gpu_hours": 1.6288888889,
+    "hard_limit_gpu_seconds": 14400
+  }
+}

@@ -3,9 +3,9 @@
   "completion_only_loss": true,
   "learning_rate": 0.0001,
   "max_length": 1536,
-  "planning_range_training_minutes": [50, 95],
+  "planning_range_training_minutes": [20, 30],
   "resource_budget": "stop when measured allocated GPU-seconds match the main GRPO arm",
-  "status": "blocked_with_grpo_until_post_sft_reward_gate_passes",
+  "status": "gate_passed_not_launched",
   "training_order": "fixed seeded order from the frozen training split",
   "validation_examples": 256
 }

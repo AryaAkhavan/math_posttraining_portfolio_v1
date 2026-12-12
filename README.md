@@ -20,6 +20,20 @@ The five-group GRPO outcome is reported plainly: it did **not** update the adapt
 
 A machine-readable lightweight summary is in [reports/stage1_summary.json](reports/stage1_summary.json).
 
+## Bounded follow-up results
+
+| Check | Result | Interpretation |
+|---|---:|---|
+| Original endpoint | 242/256 correct (94.53%) | Fixed development-validation reference |
+| Main SFT endpoint | 204/256 correct (79.69%) | SFT regressed by 14.84 points and shortened responses sharply |
+| Post-SFT signal | 22 mixed, 36 all-correct, 6 all-incorrect groups | The fixed 64-group diagnostic found substantial RL signal |
+| Fixed GRPO live check | 19/32 mixed; 19 nonzero-gradient updates | The adapter changed and the frozen base did not |
+| Cumulative GPU allocation | 5,864 seconds (1.6289 GPU-hours) | Stage 1, failures, and the full bounded follow-up included |
+
+The GRPO live check completed all 32 prompts fixed before outcomes were observed. It verifies production gradients and parameter updates, not improved held-out performance; no post-GRPO endpoint was run. The main SFT regression is equally important: a later comparison would test whether GRPO recovers from this particular SFT policy better than equal-compute additional SFT.
+
+See [FOLLOWUP_REPORT.md](FOLLOWUP_REPORT.md) and [reports/followup_results.json](reports/followup_results.json) for timings, memory, parsing/truncation counts, and the measured next-step recommendation.
+
 ## Frozen inputs
 
 - Model/tokenizer: `Qwen/Qwen2.5-Math-1.5B-Instruct` at commit `aafeb0fc6f22cbf0eaeed126eff8be45b0360a35` (Apache-2.0).
