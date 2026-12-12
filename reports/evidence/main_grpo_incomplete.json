@@ -1,0 +1,81 @@
+{
+  "status": "INCOMPLETE",
+  "scientific_use": "optimization diagnostic only; not a completed endpoint and not included in endpoint contrasts",
+  "execution_commit": "71ec16314a3515d10802ec054a96f0144f861aa9",
+  "job": {
+    "job_id": "8728865",
+    "slurm_state": "FAILED",
+    "failure_reason": "the deadline guard preserved recovery state and the training entry point then raised because only 211 of 256 configured updates completed",
+    "submitted_at": "2026-12-12T07:36:01",
+    "started_at": "2026-12-12T07:36:25",
+    "ended_at": "2026-12-12T07:59:45",
+    "queue_wait_seconds": 24,
+    "allocated_gpu_seconds": 1400,
+    "gpu_count": 1,
+    "gpu_model": "NVIDIA L40S"
+  },
+  "frozen_inputs": {
+    "source_adapter_digest": "2f1a20b3eb7227434a1893a17208469457c09d0abcaabe043f98fd8ec2b17c8e",
+    "grpo_ids_sha256": "6c3e084267e567edf722037ec1b95f55112a8c315ae114672f663874fc68c09e",
+    "grpo_data_sha256": "4eb40ac3515cfa7492669873d85ccf6d9a47834a4eeb60ee9dc6f99e3151f751",
+    "configured_updates": 256,
+    "completions_per_group": 4
+  },
+  "partial_training": {
+    "completed_updates": 211,
+    "completion_fraction": 0.82421875,
+    "sampled_completions": 844,
+    "correct_completions": 614,
+    "format_valid_completions": 842,
+    "format_invalid_completions": 2,
+    "parse_status_counts": {
+      "valid": 842,
+      "malformed_final_answer": 1,
+      "missing_final_answer": 1
+    },
+    "truncated_completions": 1,
+    "mixed_reward_groups": 104,
+    "all_correct_groups": 93,
+    "all_incorrect_groups": 14,
+    "mixed_reward_group_fraction": 0.4928909952606635,
+    "nonzero_gradient_updates": 104,
+    "zero_gradient_updates": 107,
+    "nonzero_gradient_l2_min": 0.1033226400746327,
+    "nonzero_gradient_l2_max": 0.8022230033834056,
+    "nonzero_gradient_l2_mean": 0.3921190445804423,
+    "training_seconds": 1336.8872,
+    "measured_update_seconds_mean": 6.234787212491002,
+    "measured_update_seconds_max": 51.01383461098885,
+    "peak_allocated_gpu_bytes": 4221627392,
+    "peak_reserved_gpu_bytes": 5018484736,
+    "adapter_changed": true,
+    "frozen_base_probe_unchanged": true
+  },
+  "recovery": {
+    "checkpoint": "checkpoints/main_grpo/checkpoint-211",
+    "incomplete_adapter": "checkpoints/main_grpo/incomplete_adapter_step_211",
+    "optimizer_state_present": true,
+    "scheduler_state_present": true,
+    "rng_state_present": true,
+    "recovery_state_complete": true,
+    "final_adapter_present": false,
+    "automatic_resume_authorized": false
+  },
+  "phase_gate": {
+    "validator_exit_code": 1,
+    "validator_message": "training artifact is not complete: INCOMPLETE",
+    "continued_sft_submitted": false,
+    "main_grpo_evaluation_submitted": false,
+    "continued_sft_evaluation_submitted": false,
+    "compute_match_measurement": "unavailable because continued SFT was not submitted",
+    "direct_primary_contrast": "unavailable because neither continuation produced a completed evaluated endpoint"
+  },
+  "budget_after_recording": {
+    "comparison_gpu_seconds": 1400,
+    "cumulative_gpu_seconds": 8059,
+    "cumulative_gpu_hours": 2.238611111111111,
+    "remaining_gpu_seconds": 6341,
+    "hard_limit_gpu_seconds": 14400,
+    "outstanding_reservations": 0
+  }
+}

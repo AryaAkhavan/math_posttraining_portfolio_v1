@@ -1,5 +1,6 @@
 {
-  "status": "authorized_pending_execution",
+  "status": "stopped_after_incomplete_main_grpo",
+  "execution_commit": "71ec16314a3515d10802ec054a96f0144f861aa9",
   "shared_sft_adapter": {
     "path": "checkpoints/main_sft/final_adapter",
     "expected_digest": "2f1a20b3eb7227434a1893a17208469457c09d0abcaabe043f98fd8ec2b17c8e"
@@ -16,10 +17,11 @@
   },
   "compute": {
     "already_allocated_gpu_seconds": 6659,
-    "remaining_authorized_gpu_seconds": 7741,
+    "comparison_allocated_gpu_seconds": 1400,
+    "cumulative_allocated_gpu_seconds": 8059,
+    "remaining_authorized_gpu_seconds": 6341,
     "comparison_static_max_gpu_seconds": 7200,
-    "worst_case_cumulative_gpu_seconds": 13859,
-    "safety_margin_gpu_seconds": 541,
+    "unused_comparison_ceiling_gpu_seconds": 5800,
     "phase_max_minutes": {
       "main_grpo": 25,
       "main_continued_sft": 25,
@@ -44,5 +46,39 @@
     "evaluation_next_example_reserve_seconds": 45,
     "deadline_boundary": "actual Slurm allocation start and projected end",
     "incomplete_policy": "preserve partial artifacts, record allocation, and stop without retry"
+  },
+  "execution": {
+    "main_grpo": {
+      "job_id": "8728865",
+      "slurm_state": "FAILED",
+      "artifact_status": "INCOMPLETE",
+      "allocated_gpu_seconds": 1400,
+      "queue_wait_seconds": 24,
+      "completed_updates": 211,
+      "configured_updates": 256,
+      "recovery_state_complete": true,
+      "final_adapter_present": false,
+      "stopping_reason": "scheduler deadline guard stopped before 256 updates"
+    },
+    "main_continued_sft": {
+      "status": "not_run_blocked_by_incomplete_main_grpo"
+    },
+    "main_grpo_eval": {
+      "status": "not_run_no_complete_grpo_endpoint"
+    },
+    "main_continued_sft_eval": {
+      "status": "not_run_blocked_by_incomplete_main_grpo"
+    }
+  },
+  "next_decision": {
+    "automatic_retry_authorized": false,
+    "recommended_training_ceiling_minutes_per_arm": 30,
+    "evaluation_ceiling_minutes_per_endpoint": 35,
+    "future_worst_case_gpu_seconds": 7800,
+    "requested_cumulative_cap_gpu_seconds": 15900,
+    "incremental_cumulative_authorization_gpu_seconds": 1500,
+    "requested_comparison_cap_gpu_seconds": 9200,
+    "incremental_comparison_authorization_gpu_seconds": 2000,
+    "scientific_settings_changed": false
   }
 }

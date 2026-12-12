@@ -2,7 +2,7 @@
 
 > What does reinforcement learning add after supervised fine-tuning, compared with additional supervised training under a comparable GPU budget?
 
-This public work-in-progress builds an inspectable answer on GSM8K with `Qwen/Qwen2.5-Math-1.5B-Instruct`. Stage 1 validates the data, evaluator, exact reward, completion-only LoRA SFT, checkpoint resumption, and TRL GRPO paths. The bounded follow-up runs the pre-registered main SFT branch and measures whether its sampled rewards contain enough within-prompt variation for a live GRPO update. Smoke tests validate implementation; they are not evidence of held-out improvement.
+This public work-in-progress builds an inspectable answer on GSM8K with `Qwen/Qwen2.5-Math-1.5B-Instruct`. Stage 1 validates the data, evaluator, exact reward, completion-only LoRA SFT, checkpoint resumption, and TRL GRPO paths. The bounded follow-up ran the fixed main SFT branch and verified live GRPO updates. The first controlled-comparison allocation then stopped honestly at 211/256 GRPO updates; its partial checkpoint was preserved but was not evaluated or presented as an endpoint.
 
 The code keeps the important tensors and equations visible in a CS336-style reference implementation while using TRL and PEFT for production training. [WALKTHROUGH.md](WALKTHROUGH.md) follows data, rewards, advantages, gradients, and updated parameters through the real code. [STAGE1_REPORT.md](STAGE1_REPORT.md) and [MAIN_RUN_PLAN.md](MAIN_RUN_PLAN.md) separate measured results from future plans.
 
@@ -31,17 +31,23 @@ A machine-readable lightweight summary is in [reports/stage1_summary.json](repor
 | Fixed GRPO live check | 19/32 mixed; 19 nonzero-gradient updates | The adapter changed and the frozen base did not |
 | Cumulative GPU allocation | 6,659 seconds (1.8497 GPU-hours) | Stage 1, failures, and the full bounded follow-up included |
 
-The GRPO live check completed all 32 prompts fixed before outcomes were observed. It verifies production gradients and parameter updates, not improved held-out performance; no post-GRPO endpoint was run. The main SFT regression is equally important: a later comparison would test whether GRPO recovers from this particular SFT policy better than equal-compute additional SFT.
+The GRPO live check completed all 32 prompts fixed before outcomes were observed. It verifies production gradients and parameter updates, not improved held-out performance. The main SFT regression is equally important: a completed comparison would test whether GRPO recovers from this particular SFT policy better than comparable-compute additional SFT.
 
 See [FOLLOWUP_REPORT.md](FOLLOWUP_REPORT.md) and [reports/followup_results.json](reports/followup_results.json) for timings, memory, parsing/truncation counts, and the measured next-step recommendation.
 
 ![Validation accuracy at completed checkpoints](reports/figures/accuracy_vs_gpu.svg)
 
+## Controlled-comparison attempt
+
+The exact execution revision was `71ec16314a3515d10802ec054a96f0144f861aa9`. Job `8728865` used one NVIDIA L40S for 1,400 allocated seconds and completed 211 of the required 256 fixed GRPO updates. The full-job deadline guard reserved enough time for a recoverable checkpoint and incomplete adapter, then the entry point exited nonzero as designed. The phase validator rejected the artifact, so continued SFT and both new endpoint evaluations were not submitted.
+
+The partial run found 104 mixed, 93 all-correct, and 14 all-incorrect groups. Exactly 104 updates had nonzero LoRA gradients, the adapter changed, and the frozen base probe did not. These measurements diagnose optimization only; there is no GRPO endpoint accuracy and no direct GRPO-minus-continued-SFT contrast. Cumulative project allocation is 8,059 seconds (2.2386 GPU-hours), leaving 6,341 seconds under the original four-hour cap. See the [v2 Markdown report](reports/Posttraining_Mathematical_Reasoning_Fixed_Compute_2026-12-12_v2.md), [v2 PDF](reports/Posttraining_Mathematical_Reasoning_Fixed_Compute_2026-12-12_v2.pdf), and [machine-readable incomplete-run evidence](reports/evidence/main_grpo_incomplete.json).
+
 ## My contribution
 
 I built and audited the end-to-end development pipeline: immutable TRAIN-only data preparation, stable prompt IDs, strict answer parsing and reward alignment, completion-only LoRA SFT with real checkpoint resumption, exact installed-TRL loss/gradient tests, production GRPO tensor and parameter audits, append-only GPU accounting, paired endpoint analysis, and one-GPU Slurm entry points. I also preserved failed attempts and corrected the masking, cache, BF16 reload, prompt-length, and padded-generation audits without changing the configured training objective.
 
-The versioned technical report is available as [Markdown](reports/Posttraining_Mathematical_Reasoning_Fixed_Compute_2026-12-12_v1.md) and a [compiled PDF](reports/Posttraining_Mathematical_Reasoning_Fixed_Compute_2026-12-12_v1.pdf). The unlaunched controlled comparison is fully specified in [RUN_MAIN_COMPARISON.md](RUN_MAIN_COMPARISON.md), with its sealed one-time test protocol in [FINAL_TEST_PLAN.md](FINAL_TEST_PLAN.md).
+The original report remains available as [v1 Markdown](reports/Posttraining_Mathematical_Reasoning_Fixed_Compute_2026-12-12_v1.md) and [v1 PDF](reports/Posttraining_Mathematical_Reasoning_Fixed_Compute_2026-12-12_v1.pdf). The stopped execution and any explicitly authorized recovery are documented in [RUN_MAIN_COMPARISON.md](RUN_MAIN_COMPARISON.md); the one-time test protocol remains sealed in [FINAL_TEST_PLAN.md](FINAL_TEST_PLAN.md).
 
 ## Frozen inputs
 

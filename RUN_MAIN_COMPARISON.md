@@ -1,6 +1,6 @@
 # Executing the prepared main comparison
 
-Status: authorized, focused corrections pending validation, no phase launched. These commands preserve the existing original and main-SFT endpoints and run only the two continuation arms plus their endpoint evaluations.
+Status: **stopped after the first phase**. Execution commit `71ec16314a3515d10802ec054a96f0144f861aa9` passed 58 CPU tests and input/budget admission checks. Main-GRPO job `8728865` then completed 211/256 updates before its full-allocation deadline guard saved a complete recovery checkpoint and marked the arm `INCOMPLETE`. The required phase validator rejected it, so no later comparison job was submitted. The commands below are the frozen procedure that was used; they are not permission to resume or retry.
 
 ## Fixed boundary
 
@@ -12,9 +12,20 @@ Status: authorized, focused corrections pending validation, no phase launched. T
 - Every job verifies the recorded input hashes and actual single NVIDIA L40S before model work. Training jobs also verify the shared source-adapter digest before optimization.
 - Scheduler start/end timestamps define the deadline, so common setup, loading, training, saving, and cleanup share the allocation. A partial training or evaluation is marked `INCOMPLETE`, retained, and never promoted to an endpoint.
 
-The static maximum is 120 one-GPU minutes: 25 minutes for each continuation and 35 minutes for each endpoint. With 6,659 seconds already recorded, the worst-case cumulative allocation is 13,859 seconds, leaving 541 seconds under the 14,400-second ceiling. Failed allocations also count, so do not retry automatically.
+The attempted sequence had a static maximum of 120 one-GPU minutes: 25 minutes for each continuation and 35 minutes for each endpoint. The first phase allocated 1,400 seconds. Cumulative use is now 8,059 seconds, leaving 6,341 under the 14,400-second ceiling and no outstanding reservation. Failed allocations count, and this one blocks automatic continuation.
 
-## Sequential commands
+## Measured stop boundary
+
+- Slurm job/state: `8728865`, `FAILED` because the training entry point deliberately raised on an incomplete artifact.
+- Queue/allocation: 24 seconds waiting; 1,400 seconds allocated on one NVIDIA L40S.
+- Training: 211/256 updates, 1,336.89 seconds, 104 mixed groups, and 104 nonzero-gradient updates.
+- Recovery: `checkpoint-211` contains adapter, optimizer, scheduler, Trainer, and RNG state; a separate `incomplete_adapter_step_211` is retained. There is no `final_adapter`.
+- Gate: `scripts/validate_phase_output.py --phase main_grpo` exits 1 with `training artifact is not complete: INCOMPLETE`.
+- Blocked phases: continued SFT, GRPO endpoint evaluation, and continued-SFT endpoint evaluation were not submitted.
+
+The direct primary contrast is unavailable because there are no two completed continuation endpoints. The original 242/256 and main-SFT 204/256 results remain the only complete 256-row endpoints.
+
+## Frozen sequential commands
 
 Adapt account, partition, and scratch values to the cluster. Submit only one project job at a time.
 
@@ -48,7 +59,7 @@ GRPO_JOB_ID=$(sbatch --parsable --account="$SLURM_ACCOUNT" --partition="$SLURM_P
 .venv/bin/python scripts/validate_phase_output.py --phase main_grpo
 ```
 
-Read the completed GRPO allocation from the append-only ledger, then give that exact target to the continued-SFT job:
+Only after a **complete** GRPO artifact passes the validator may its allocation be read from the append-only ledger and supplied to continued SFT. Do not run this section from the current incomplete state:
 
 ```bash
 export MPT_COMPUTE_MATCH_SECONDS=$(
@@ -107,4 +118,8 @@ export MAIN_CONTINUED_SFT_EVAL_SECONDS=$(
 .venv/bin/python scripts/build_report_assets.py
 ```
 
-The primary result is `main_grpo_minus_continued_sft`: its paired percentage-point difference, wins/losses/ties, and seeded 10,000-resample fixed-question interval. Report continuation training costs separately from endpoint-evaluation costs. Do not infer the direct contrast from separate intervals, call equal update counts compute matching, or interpret a single training seed as seed-to-seed uncertainty.
+If a newly authorized execution eventually completes every phase, the primary result is `main_grpo_minus_continued_sft`: its paired percentage-point difference, wins/losses/ties, and seeded 10,000-resample fixed-question interval. Report continuation training costs separately from endpoint-evaluation costs. Do not infer the direct contrast from separate intervals, call equal update counts compute matching, or interpret a single training seed as seed-to-seed uncertainty.
+
+## Next decision
+
+The measured 25-minute ceiling is too tight for this fixed 256-update GRPO workload: 211 updates consumed 1,336.89 training seconds, and the conservative guard also had to reserve the observed 51.01-second worst update plus 60 seconds for saving. A clean retry with 30-minute ceilings for both continuation jobs and unchanged 35-minute evaluation ceilings has a future worst case of 7,800 GPU-seconds. From the current 8,059-second total, that would require increasing the cumulative project cap by 1,500 seconds to 15,900 and increasing the comparison cap by 2,000 seconds to 9,200, including the failed 1,400-second attempt. This operational change requires explicit authorization; no retry is queued.

@@ -1,6 +1,6 @@
 {
-  "status": "complete",
-  "scope": "bounded development diagnostic; full comparison not launched",
+  "status": "complete_with_stopped_comparison_attempt",
+  "scope": "bounded development diagnostic plus an incomplete first comparison phase; no partial checkpoint was evaluated",
   "endpoint_evaluation": {
     "fixed_validation_examples": 256,
     "original": {
@@ -129,12 +129,44 @@
     "training_seconds": 174.21598219498992,
     "peak_allocated_gpu_bytes": 3507147776
   },
+  "authorized_comparison_attempt": {
+    "status": "stopped_after_incomplete_main_grpo",
+    "execution_commit": "71ec16314a3515d10802ec054a96f0144f861aa9",
+    "main_grpo": {
+      "job_id": "8728865",
+      "slurm_state": "FAILED",
+      "artifact_status": "INCOMPLETE",
+      "configured_updates": 256,
+      "completed_updates": 211,
+      "allocated_gpu_seconds": 1400,
+      "queue_wait_seconds": 24,
+      "training_seconds": 1336.8872,
+      "mixed_reward_groups": 104,
+      "all_correct_groups": 93,
+      "all_incorrect_groups": 14,
+      "correct_completions": 614,
+      "format_valid_completions": 842,
+      "format_invalid_completions": 2,
+      "truncated_completions": 1,
+      "nonzero_gradient_updates": 104,
+      "zero_gradient_updates": 107,
+      "adapter_changed": true,
+      "frozen_base_probe_unchanged": true,
+      "recovery_state_complete": true,
+      "endpoint_evaluated": false
+    },
+    "main_continued_sft": "not run",
+    "main_grpo_endpoint": "not run",
+    "continued_sft_endpoint": "not run",
+    "direct_primary_contrast": "unavailable because neither continuation produced two completed, evaluated endpoints"
+  },
   "gpu_budget": {
     "stage1_gpu_seconds": 1955,
     "followup_gpu_seconds": 4704,
-    "cumulative_gpu_seconds": 6659,
-    "cumulative_gpu_hours": 1.8497222222,
-    "remaining_gpu_seconds": 7741,
+    "comparison_attempt_gpu_seconds": 1400,
+    "cumulative_gpu_seconds": 8059,
+    "cumulative_gpu_hours": 2.2386111111,
+    "remaining_gpu_seconds": 6341,
     "hard_limit_gpu_seconds": 14400
   }
 }

@@ -1,6 +1,6 @@
 # Main comparison plan
 
-This is a measured, conditional development plan—not authorization to launch the full experiment and not a claim that the Stage 1 adapters improve reasoning. Decisions use the frozen 256-row validation reserve. The official GSM8K test split remains sealed for a later one-time final comparison.
+This file records the measured plan and its bounded execution outcome; it is not a claim that the Stage 1 adapters improve reasoning. Decisions use the frozen 256-row validation reserve. The official GSM8K test split remains sealed for a later one-time final comparison.
 
 ## Authorized bounded follow-up
 
@@ -61,10 +61,12 @@ If the central comparison is informative and another roughly 3–5 GPU-hours is 
 - For GRPO retain reward groups, active completion masks, advantages, normalization, finite gradients, adapter digests, and all-correct/all-incorrect/mixed counts.
 - A correct final answer does not certify every reasoning step; the gold number appearing in explanation text is never sufficient for reward.
 
-## Promotion decision
+## Execution decision
 
-The implementation and signal gates have passed, but the full continuation arms remain unlaunched. Stage 1's five all-correct smoke groups correctly produced no update; the broader outcome-independent follow-up found 22/64 mixed groups, and the fixed 32-group check then produced 19 nonzero-gradient updates and a real adapter change.
+The implementation and signal gates passed. Stage 1's five all-correct smoke groups correctly produced no update; the broader outcome-independent follow-up found 22/64 mixed groups, and the fixed 32-group check then produced 19 nonzero-gradient updates and a real adapter change.
 
 The 8/64 threshold was supplied after the 22/64 probe outcome had already been inspected. It is therefore recorded as a later operational engineering decision, not a prespecified significance threshold.
 
-The comparison is now authorized but has not yet launched. It preserves this exact main SFT checkpoint and executes only the paired continuations: 256 fixed GRPO groups, fixed-order continued SFT targeted to the GRPO allocation, then one identical 256-row endpoint per continuation. The executable boundary is in `configs/main_comparison.json` and `RUN_MAIN_COMPARISON.md`; prompt/order hashes and checkpoint/deadline policy are in `reports/main_comparison_plan.json`. The 32-update measurement projects roughly 23 training minutes for 256 GRPO updates. The one-GPU ceiling remains 120 minutes: 25 minutes for GRPO, 25 for continued SFT, and 35 for each endpoint. Do not tune the main SFT branch after its observed validation regression, and do not treat the live-update check as held-out evidence.
+The authorized comparison launched from execution commit `71ec16314a3515d10802ec054a96f0144f861aa9`. Main-GRPO job `8728865` allocated 1,400 one-L40S seconds and stopped at 211/256 updates because the scheduler guard could not safely fit another observed-duration update plus saving. The recoverable checkpoint and incomplete adapter were preserved, the phase validator rejected them, and continued SFT plus both endpoint jobs were not submitted. Cumulative use is 8,059 seconds (2.2386 GPU-hours), leaving 6,341 seconds under the original cap. The direct comparison is therefore unavailable.
+
+Completing the original scientific question now requires a new operational decision, not an automatic retry. A 30-minute ceiling for each continuation and unchanged 35-minute endpoint ceilings has a 7,800-second future maximum. Including the failed attempt, that requires a 9,200-second comparison cap and a 15,900-second cumulative cap. Objective, data, source checkpoint, parser, and evaluation settings would remain unchanged; the official test split remains sealed.

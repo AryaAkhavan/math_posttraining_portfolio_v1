@@ -1,0 +1,133 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black}
+\setlist{nosep,leftmargin=*}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\title{\vspace{-1.8em}\textbf{Post-training Mathematical Reasoning\\Under a Fixed Compute Budget}}
+\author{Technical report v2}
+\date{12 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.4em}
+\textbf{Status.} Stage 1 and the bounded follow-up are complete. The controlled comparison stopped in its first phase: main GRPO completed 211/256 required updates. Recovery state is complete, but the arm is explicitly \texttt{INCOMPLETE}; continued SFT and both new endpoint evaluations were not submitted. No partial checkpoint is an endpoint.
+
+\section{Question and fixed design}
+
+The question is: \emph{after a shared supervised fine-tuning stage, what does GRPO add relative to spending comparable GPU time on continued SFT?} The study uses Qwen2.5-Math-1.5B-Instruct, rank-16 LoRA adapters, and GSM8K. Model, tokenizer, and dataset revisions are immutable.
+
+Development uses only the official TRAIN split. A duplicate-group-aware seed-42 split reserves 256 questions for deterministic validation and leaves 7,217 for training. The official test split remains unopened. Every endpoint uses the same question-only prompt, deterministic decoding, and 1,024-token cap. The parser prefers exactly one numeric \verb|\boxed{...}| marker and also accepts one legacy terminal \verb|Final answer: ...| line; multiple, malformed, or conflicting markers are invalid.
+
+The shared SFT adapter trained on 2,048 fixed examples for one epoch: 128 updates, microbatch 1, accumulation 16, completion-only loss, maximum length 1,536, learning rate $2\times10^{-4}$, and LoRA on q/k/v/o projections. Both continuations must start from its exact digest. The separate feasibility adapter is not an input.
+
+\section{Implementation and validation}
+
+The repository implements immutable data IDs and splits, prompts and targets, strict answer parsing, binary rewards, endpoint validation, paired statistics, deadline arithmetic, and append-only accounting. TRL 1.20 performs production SFT/GRPO generation, loss, log-probability extraction, optimization, and checkpointing. PEFT handles LoRA insertion, freezing, saving, and loading.
+
+For four rewards $r$, the independently tested reference uses
+\[
+A_i=\frac{r_i-\operatorname{mean}(r)}{\operatorname{sample\_std}(r)+10^{-4}}.
+\]
+TRL broadcasts $A_i$ across active completion tokens. With \texttt{loss\_type=dapo}, token-level importance sampling, one policy iteration, and $\beta=0$, active losses are divided by the generation batch's active-token count. Reward and standardization are detached; gradients reach only 4,358,144 LoRA parameters.
+
+Execution commit \texttt{71ec16314a3515d10802ec054a96f0144f861aa9} added the planned direct contrast, exact endpoint-ID checks, full-allocation deadlines, recoverable checkpoints, incomplete gates, L40S assertions, and idempotent budget recording. All 58 pinned CPU tests passed, including installed-TRL loss and leaf-gradient agreement for unequal lengths, padding, uniform rewards, and accumulation.
+
+\section{Completed endpoint evidence}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{llllrr}
+\toprule
+Checkpoint & Status & Accuracy & Format & Train & Eval \\
+\midrule
+Original & complete & 242/256 (94.53\%) & 254/256 & --- & 1,959 s \\
+Main SFT & complete & 204/256 (79.69\%) & 256/256 & 572 s & 848 s \\
+SFT $\rightarrow$ GRPO & incomplete; not evaluated & --- & --- & 1,400 s attempted & --- \\
+SFT $\rightarrow$ continued SFT & not run & --- & --- & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Main SFT changed accuracy by $-14.84$ percentage points. Paired outcomes contain 43 original-only successes, five SFT-only successes, and 208 ties; the seeded 10,000-resample fixed-question interval is $[-19.92,-9.77]$ points. It does not measure training-seed variation. Generated tokens fell from 80,352 to 21,124. Later continuations must be interpreted as recovery or further change from this regressed SFT policy.
+
+\section{Reward signal before the attempt}
+
+The fixed 64-prompt TRAIN diagnostic found 22 mixed, 36 all-correct, and six all-incorrect groups. Among 256 completions, 195 were correct, 253 format-valid, one truncated, and none technically failed. The separate fixed 32-group live check observed 19 mixed and 13 all-correct groups, exactly matching 19 nonzero and 13 zero-gradient updates. The adapter changed and the frozen base did not. This verified optimization, not endpoint improvement.
+
+\section{Controlled-comparison attempt}
+
+Main-GRPO job \texttt{8728865} waited 24 seconds, then used one NVIDIA L40S from 07:36:25 to 07:59:45 on 12 December 2026. Slurm recorded state \texttt{FAILED} and 1,400 allocated GPU-seconds. This is expected from the honesty gate: after saving incomplete artifacts, the entry point raised because only 211/256 updates completed.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lr}
+\toprule
+Partial-run diagnostic & Measurement \\
+\midrule
+Completed/configured groups & 211/256 (82.42\%) \\
+Sampled/correct completions & 844 / 614 \\
+Format-valid / invalid completions & 842 / 2 \\
+Truncated completions & 1 \\
+Mixed groups & 104 \\
+All-correct / all-incorrect & 93 / 14 \\
+Nonzero / zero-gradient updates & 104 / 107 \\
+Nonzero gradient L2 range & 0.1033--0.8022 \\
+Mean / maximum update time & 6.23 s / 51.01 s \\
+Peak allocated / reserved memory & 4.22 GB / 5.02 GB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The two format failures are one malformed and one missing final marker; TRL's clipping metric identifies the one length-capped completion. The adapter changed and the frozen base probe remained identical. \texttt{checkpoint-211} contains adapter, optimizer, scheduler, Trainer, and RNG state; a separate incomplete adapter is loadable. No \texttt{final\_adapter} exists. The phase validator exits 1 with \texttt{training artifact is not complete: INCOMPLETE}.
+
+This partial run confirms the reward-to-gradient path but cannot answer the primary question. Continued SFT was not submitted, neither new endpoint was evaluated, and the direct GRPO-minus-continued-SFT difference, paired outcomes, and interval are unavailable.
+
+\section{Ledger and stopping rule}
+
+\begin{table}[h]
+\centering\scriptsize
+\begin{tabular}{rllr@{\qquad}rllr}
+\toprule
+Job & Phase & State & Seconds & Job & Phase & State & Seconds \\
+\midrule
+8715203 & baseline & complete & 484 & 8717147 & original endpoint & complete & 1,959 \\
+8715938 & reward signal & complete & 1,030 & 8717416 & main SFT & complete & 572 \\
+8716444 & SFT attempt & failed & 60 & 8717513 & SFT endpoint & complete & 848 \\
+8716677 & SFT attempt & failed & 67 & 8717652 & post-SFT signal & complete & 332 \\
+8716731 & SFT attempt & failed & 102 & 8717701 & live GRPO & complete & 198 \\
+8716756 & SFT smoke & complete & 56 & 8719899 & update-32 eval & complete & 315 \\
+8716779 & GRPO smoke & complete & 156 & 8720028 & update-64 eval & complete & 255 \\
+8720132 & update-96 eval & complete & 225 & 8728865 & main GRPO & failed/incomplete & 1,400 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Total use is \textbf{8,059 one-GPU seconds (2.2386 GPU-hours)}, including all failures. The original cap has 6,341 seconds left; no reservation remains. The required rule stopped later submissions on any incomplete phase. Two unrelated queued jobs were untouched, and the official test split remains sealed.
+
+\section{Next decision}
+
+The 25-minute GRPO ceiling is too tight for this workload with a conservative guard: it must reserve the observed 51.01-second worst update and 60 seconds for saving. A clean retry with unchanged scientific settings but 30-minute ceilings for both continuation jobs and unchanged 35-minute endpoint ceilings has a future maximum of 7,800 GPU-seconds.
+
+Completing it requires explicit authorization to (1) raise the cumulative project cap by \textbf{1,500 seconds}, from 14,400 to 15,900; (2) raise the comparison cap by \textbf{2,000 seconds}, from 7,200 to 9,200 including the failed attempt; and (3) replace the two 25-minute continuation ceilings with 30-minute ceilings. No retry or resume is queued.
+
+\section{Scope and reproducibility}
+
+This is a development study on a TRAIN-derived reserve, not a final benchmark. Exact versions are locked in \texttt{uv.lock}. The frozen procedure is in \texttt{RUN\_MAIN\_COMPARISON.md}; lightweight evidence is under \texttt{reports/evidence}. Generated weights, raw predictions, logs, credentials, and private machine paths are excluded from Git.
+
+\begin{thebibliography}{9}
+\bibitem{deepseekmath} Z. Shao et al. \emph{DeepSeekMath}. arXiv:2402.03300, 2024. \url{https://arxiv.org/abs/2402.03300}
+\bibitem{dapo} Q. Yu et al. \emph{DAPO}. arXiv:2503.14476, 2025. \url{https://arxiv.org/abs/2503.14476}
+\bibitem{gsm8k} OpenAI. \emph{GSM8K dataset card}. \url{https://huggingface.co/datasets/openai/gsm8k}
+\end{thebibliography}
+
+\end{document}
