@@ -5,7 +5,6 @@ import torch
 from math_posttraining.training_audit import (
     assert_adapter_digest,
     audit_completion_only_sequence,
-    should_stop_for_wall_clock,
     summarize_update_timings,
 )
 
@@ -55,26 +54,6 @@ class UpdateTimingSummaryTest(unittest.TestCase):
         self.assertEqual(summary["measured_updates"], 0)
         self.assertIsNone(summary["warmup_update_seconds"])
         self.assertIsNone(summary["steady_state_mean_seconds"])
-
-
-class WallClockStopTest(unittest.TestCase):
-    def test_reserves_saving_time_at_an_optimizer_boundary(self):
-        self.assertFalse(
-            should_stop_for_wall_clock(
-                elapsed_seconds=54, budget_seconds=100, save_reserve_seconds=45
-            )
-        )
-        self.assertTrue(
-            should_stop_for_wall_clock(
-                elapsed_seconds=55, budget_seconds=100, save_reserve_seconds=45
-            )
-        )
-
-    def test_rejects_invalid_budget(self):
-        with self.assertRaisesRegex(ValueError, "below the budget"):
-            should_stop_for_wall_clock(
-                elapsed_seconds=0, budget_seconds=30, save_reserve_seconds=30
-            )
 
 
 class AdapterDigestTest(unittest.TestCase):

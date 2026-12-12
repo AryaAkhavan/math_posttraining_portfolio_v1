@@ -12,6 +12,7 @@ from typing import Any, Iterable
 import torch
 
 from .io import write_json
+from .runtime import should_stop_before_next_unit
 
 
 def parameter_digest(parameters: Iterable[tuple[str, torch.nn.Parameter]]) -> str:
@@ -216,41 +217,49 @@ def stop_after_step_callback(step: int):
     return _StopAfterStepCallback()
 
 
-def should_stop_for_wall_clock(
-    *, elapsed_seconds: float, budget_seconds: float, save_reserve_seconds: float
-) -> bool:
-    """Return whether training should stop early enough to save its adapter."""
-
-    if budget_seconds <= 0:
-        raise ValueError("wall-clock budget must be positive")
-    if save_reserve_seconds < 0 or save_reserve_seconds >= budget_seconds:
-        raise ValueError("save reserve must be nonnegative and below the budget")
-    return elapsed_seconds >= budget_seconds - save_reserve_seconds
-
-
-def stop_before_wall_clock_budget_callback(
-    *, started_at: float, budget_seconds: float, save_reserve_seconds: float
+def stop_before_deadline_callback(
+    *,
+    deadline_epoch: float,
+    save_reserve_seconds: float,
+    fallback_next_update_seconds: float,
 ):
-    """Stop at an optimizer boundary while reserving time for artifact saving.
+    """Stop after an optimizer update when another update may not fit.
 
-    ``started_at`` is captured before model loading, so the budget includes
-    loading and training. The enclosing Slurm allocation additionally includes
-    common job setup and final saving; their measured mismatch is reported.
+    The deadline comes from the scheduler's allocation start/end rather than
+    Python startup. At each completed update we reserve both final-save time
+    and the larger of a conservative fallback or any observed update duration.
     """
 
     from transformers import TrainerCallback
 
-    class _StopBeforeWallClockBudgetCallback(TrainerCallback):
+    class _StopBeforeDeadlineCallback(TrainerCallback):
+        def __init__(self) -> None:
+            self.deadline_triggered = False
+            self.observed_update_seconds: list[float] = []
+            self._update_started_at: float | None = None
+
+        def on_step_begin(self, args, state, control, **kwargs):
+            self._update_started_at = time.time()
+
         def on_step_end(self, args, state, control, **kwargs):
-            elapsed = time.perf_counter() - started_at
-            if should_stop_for_wall_clock(
-                elapsed_seconds=elapsed,
-                budget_seconds=budget_seconds,
+            if self._update_started_at is None:
+                raise AssertionError("deadline callback missed optimizer-step start")
+            duration = time.time() - self._update_started_at
+            if duration <= 0:
+                raise AssertionError("optimizer update duration is not positive")
+            self.observed_update_seconds.append(duration)
+            self._update_started_at = None
+            if should_stop_before_next_unit(
+                now_epoch=time.time(),
+                deadline_epoch=deadline_epoch,
                 save_reserve_seconds=save_reserve_seconds,
+                fallback_next_unit_seconds=fallback_next_update_seconds,
+                observed_unit_seconds=self.observed_update_seconds,
             ):
+                self.deadline_triggered = True
                 control.should_save = True
                 control.should_training_stop = True
             return control
 
-    return _StopBeforeWallClockBudgetCallback()
+    return _StopBeforeDeadlineCallback()
 

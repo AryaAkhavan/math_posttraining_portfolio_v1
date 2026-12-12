@@ -8,26 +8,45 @@ import statistics
 from typing import Any, Iterable
 
 
-def prediction_by_id(rows: Iterable[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """Index one deterministic completion per example and reject partial data."""
+def prediction_by_id(
+    rows: Iterable[dict[str, Any]], expected_ids: Iterable[str] | None = None
+) -> dict[str, dict[str, Any]]:
+    """Index a complete deterministic endpoint and reject invalid record sets."""
 
     indexed: dict[str, dict[str, Any]] = {}
     for row in rows:
         if row.get("technical_failure") is not None:
             raise ValueError(f"technical failure for {row.get('id')}: {row['technical_failure']}")
+        if row.get("completion_index") != 0:
+            raise ValueError(
+                f"endpoint record for {row.get('id')} is not deterministic completion 0"
+            )
         example_id = str(row["id"])
         if example_id in indexed:
             raise ValueError(f"multiple endpoint completions for {example_id}")
         indexed[example_id] = row
     if not indexed:
         raise ValueError("endpoint has no prediction records")
+    if expected_ids is not None:
+        expected = [str(example_id) for example_id in expected_ids]
+        if len(expected) != len(set(expected)):
+            raise ValueError("frozen validation IDs contain duplicates")
+        missing = sorted(set(expected) - set(indexed))
+        extra = sorted(set(indexed) - set(expected))
+        if missing or extra:
+            raise ValueError(
+                "endpoint does not exactly match frozen validation IDs: "
+                f"missing={missing[:3]}, extra={extra[:3]}"
+            )
     return indexed
 
 
-def endpoint_summary(rows: Iterable[dict[str, Any]]) -> dict[str, Any]:
+def endpoint_summary(
+    rows: Iterable[dict[str, Any]], expected_ids: Iterable[str] | None = None
+) -> dict[str, Any]:
     """Summarize one deterministic endpoint without dropping invalid formats."""
 
-    indexed = prediction_by_id(rows)
+    indexed = prediction_by_id(rows, expected_ids)
     records = list(indexed.values())
     lengths = [int(row["generated_tokens"]) for row in records]
     correct = sum(bool(row["correct"]) for row in records)
@@ -131,6 +150,8 @@ def paired_endpoint_summary(
         {
             "examples": len(differences),
             "candidate_minus_reference_accuracy": statistics.fmean(differences),
+            "candidate_minus_reference_percentage_points": 100
+            * statistics.fmean(differences),
             "candidate_wins": sum(value == 1 for value in differences),
             "candidate_losses": sum(value == -1 for value in differences),
             "ties": sum(value == 0 for value in differences),

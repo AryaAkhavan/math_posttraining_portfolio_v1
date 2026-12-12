@@ -26,6 +26,13 @@ if [[ -z "${SLURM_JOB_ID:-}" ]]; then
   exit 1
 fi
 
+read -r MPT_SLURM_JOB_START_EPOCH MPT_SLURM_JOB_END_EPOCH < <(
+  .venv/bin/python scripts/capture_slurm_runtime.py \
+    --job-id "$SLURM_JOB_ID" \
+    --output "artifacts/slurm_runtime_job_${SLURM_JOB_ID}.json"
+)
+export MPT_SLURM_JOB_START_EPOCH MPT_SLURM_JOB_END_EPOCH
+
 visible_gpu_count=$(.venv/bin/python - <<'PY'
 import torch
 print(torch.cuda.device_count())
@@ -33,6 +40,16 @@ PY
 )
 if [[ "$visible_gpu_count" != "1" ]]; then
   echo "Expected exactly one visible GPU, found $visible_gpu_count" >&2
+  exit 1
+fi
+
+actual_gpu_name=$(.venv/bin/python - <<'PY'
+import torch
+print(torch.cuda.get_device_name(0))
+PY
+)
+if [[ "$actual_gpu_name" != *"L40S"* ]]; then
+  echo "Expected one NVIDIA L40S, found $actual_gpu_name" >&2
   exit 1
 fi
 

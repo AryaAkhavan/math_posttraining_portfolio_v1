@@ -19,7 +19,7 @@
   "resource_budget": "measured GPU-seconds matched by continued SFT",
   "scale_rewards": "group",
   "execution_config": "configs/main_comparison.json",
-  "status": "prepared_not_authorized",
+  "status": "authorized_pending_execution",
   "temperature": 0.8,
   "top_p": 0.95,
   "validation_examples": 256

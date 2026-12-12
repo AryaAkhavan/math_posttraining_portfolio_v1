@@ -10,6 +10,7 @@ from math_posttraining.reporting import (
 def prediction(example_id, correct, tokens=10):
     return {
         "id": example_id,
+        "completion_index": 0,
         "correct": correct,
         "format_valid": True,
         "truncated": False,
@@ -49,6 +50,7 @@ class EndpointReportingTest(unittest.TestCase):
         self.assertEqual(summary["candidate_losses"], 1)
         self.assertEqual(summary["ties"], 1)
         self.assertEqual(summary["candidate_minus_reference_accuracy"], 0)
+        self.assertEqual(summary["candidate_minus_reference_percentage_points"], 0)
         self.assertEqual(len(rows), 3)
 
     def test_bootstrap_is_deterministic_and_rejects_misalignment(self):
@@ -62,6 +64,31 @@ class EndpointReportingTest(unittest.TestCase):
                 [prediction("b", True)],
                 bootstrap_samples=10,
             )
+
+    def test_complete_endpoint_requires_exact_frozen_ids(self):
+        rows = [prediction("a", True), prediction("b", False)]
+        self.assertEqual(endpoint_summary(rows, ["a", "b"])["examples"], 2)
+        with self.assertRaisesRegex(ValueError, "missing=.*c"):
+            endpoint_summary(rows, ["a", "b", "c"])
+        with self.assertRaisesRegex(ValueError, "extra=.*b"):
+            endpoint_summary(rows, ["a"])
+        with self.assertRaisesRegex(ValueError, "multiple"):
+            endpoint_summary([rows[0], rows[0]], ["a"])
+
+    def test_format_failure_and_truncation_remain_scored(self):
+        row = prediction("a", False, 1024)
+        row["format_valid"] = False
+        row["truncated"] = True
+        summary = endpoint_summary([row], ["a"])
+        self.assertEqual(summary["correct"], 0)
+        self.assertEqual(summary["format_valid"], 0)
+        self.assertEqual(summary["truncated"], 1)
+
+    def test_technical_failure_is_rejected(self):
+        row = prediction("a", False)
+        row["technical_failure"] = "CUDA error"
+        with self.assertRaisesRegex(ValueError, "technical failure"):
+            endpoint_summary([row], ["a"])
 
 
 if __name__ == "__main__":

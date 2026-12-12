@@ -1,9 +1,12 @@
 import unittest
 
 from math_posttraining.gpu_budget import (
+    admission_report,
     build_record,
     cumulative_gpu_seconds,
     gpu_count_from_alloc_tres,
+    persist_terminal_record,
+    reserve_job,
     validate_plan,
 )
 
@@ -34,15 +37,74 @@ class GpuBudgetTests(unittest.TestCase):
         )
         self.assertEqual(cumulative_gpu_seconds([record]), 90)
 
-    def test_multi_gpu_record_is_rejected(self):
-        with self.assertRaises(ValueError):
-            build_record(
-                phase="bad",
-                job_id="456",
-                state="FAILED",
-                elapsed_seconds=10,
-                alloc_tres="cpu=4,gres/gpu=2,gres/gpu:l40s=2",
-            )
+    def test_terminal_overspend_is_persisted_before_violation(self):
+        ledger = {
+            "limit_gpu_seconds": 5,
+            "planned_max_gpu_seconds": 10,
+            "planned_phase_minutes": {"bad": 1},
+            "records": [],
+            "reservations": [{"job_id": "456", "phase": "bad"}],
+        }
+        record = build_record(
+            phase="bad",
+            job_id="456",
+            state="FAILED",
+            elapsed_seconds=10,
+            alloc_tres="cpu=4,gres/gpu=2,gres/gpu:l40s=2",
+        )
+
+        added, violations = persist_terminal_record(ledger, record)
+
+        self.assertTrue(added)
+        self.assertEqual(ledger["records"][0]["allocated_gpu_seconds"], 20)
+        self.assertEqual(ledger["reservations"], [])
+        self.assertEqual(len(violations), 2)
+
+    def test_recording_is_idempotent_by_job_id(self):
+        ledger = {
+            "limit_gpu_seconds": 100,
+            "records": [],
+            "reservations": [],
+        }
+        record = build_record(
+            phase="phase",
+            job_id="123",
+            state="COMPLETED",
+            elapsed_seconds=10,
+            alloc_tres="cpu=4,gres/gpu=1,gres/gpu:l40s=1",
+        )
+        self.assertTrue(persist_terminal_record(ledger, record)[0])
+        self.assertFalse(persist_terminal_record(ledger, record)[0])
+        self.assertEqual(len(ledger["records"]), 1)
+
+    def test_sequential_admission_counts_actual_and_remaining_ceilings(self):
+        ledger = {
+            "limit_gpu_seconds": 14_400,
+            "planned_max_gpu_seconds": 7_200,
+            "planned_phase_minutes": {
+                "grpo": 25,
+                "sft": 25,
+                "grpo_eval": 35,
+                "sft_eval": 35,
+            },
+            "records": [
+                {
+                    "phase": "historical",
+                    "job_id": "1",
+                    "state": "COMPLETED",
+                    "allocated_gpu_seconds": 6_659,
+                }
+            ],
+            "reservations": [],
+        }
+        report = admission_report(ledger, "grpo")
+        self.assertEqual(report["project_worst_case_gpu_seconds"], 13_859)
+        self.assertEqual(report["project_margin_gpu_seconds"], 541)
+
+        reservation = reserve_job(ledger, phase="grpo", job_id="2")
+        self.assertEqual(reservation["maximum_gpu_seconds"], 1_500)
+        with self.assertRaisesRegex(ValueError, "already reserved"):
+            admission_report(ledger, "grpo")
 
 
 if __name__ == "__main__":

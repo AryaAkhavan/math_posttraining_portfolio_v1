@@ -10,13 +10,14 @@ from pathlib import Path
 import time
 
 from math_posttraining.io import read_json, read_jsonl, write_json
+from math_posttraining.runtime import effective_deadline_epoch
 from math_posttraining.training_audit import (
     FiniteTrainingCallback,
     adapter_digest,
     assert_adapter_digest,
     audit_completion_only_sequence,
     frozen_parameter_probe,
-    stop_before_wall_clock_budget_callback,
+    stop_before_deadline_callback,
     stop_after_step_callback,
     summarize_update_timings,
     trainable_parameter_summary,
@@ -32,7 +33,9 @@ def main() -> None:
     parser.add_argument("--resume-from-checkpoint")
     parser.add_argument("--stop-after-step", type=int)
     parser.add_argument("--source-adapter")
-    parser.add_argument("--wall-clock-budget-seconds", type=float)
+    parser.add_argument("--allocation-start-epoch", type=float)
+    parser.add_argument("--allocation-end-epoch", type=float)
+    parser.add_argument("--target-allocation-seconds", type=float)
     parser.add_argument("--save-reserve-seconds", type=float)
     parser.add_argument("--verify-reload", action="store_true")
     args = parser.parse_args()
@@ -117,23 +120,42 @@ def main() -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     finite_callback = FiniteTrainingCallback.build(output_dir / "finite_training_audit.json")
     callbacks = [finite_callback]
+    deadline_callback = None
     if args.stop_after_step is not None:
         if not 0 < args.stop_after_step < sft["max_steps"]:
             raise ValueError("stop-after-step must be inside the configured training run")
         callbacks.append(stop_after_step_callback(args.stop_after_step))
-    if args.wall_clock_budget_seconds is not None:
+    deadline_values = [
+        args.allocation_start_epoch,
+        args.allocation_end_epoch,
+        args.target_allocation_seconds,
+    ]
+    if any(value is not None for value in deadline_values) and not all(
+        value is not None for value in deadline_values
+    ):
+        raise ValueError(
+            "allocation start, allocation end, and target seconds must be supplied together"
+        )
+    effective_deadline = None
+    if args.allocation_start_epoch is not None:
         reserve = (
             args.save_reserve_seconds
             if args.save_reserve_seconds is not None
             else float(sft["save_reserve_seconds"])
         )
-        callbacks.append(
-            stop_before_wall_clock_budget_callback(
-                started_at=script_started,
-                budget_seconds=args.wall_clock_budget_seconds,
-                save_reserve_seconds=reserve,
-            )
+        effective_deadline = effective_deadline_epoch(
+            allocation_start_epoch=args.allocation_start_epoch,
+            allocation_end_epoch=args.allocation_end_epoch,
+            target_allocation_seconds=args.target_allocation_seconds,
         )
+        deadline_callback = stop_before_deadline_callback(
+            deadline_epoch=effective_deadline,
+            save_reserve_seconds=reserve,
+            fallback_next_update_seconds=float(
+                sft["deadline_next_update_seconds"]
+            ),
+        )
+        callbacks.append(deadline_callback)
 
     training_args = SFTConfig(
         output_dir=str(output_dir),
@@ -225,7 +247,7 @@ def main() -> None:
     train_output = trainer.train(resume_from_checkpoint=args.resume_from_checkpoint)
     elapsed = time.perf_counter() - started
     final_step = trainer.state.global_step
-    time_limited = args.wall_clock_budget_seconds is not None
+    time_limited = deadline_callback is not None
     if time_limited:
         if not 0 < final_step <= sft["max_steps"]:
             raise AssertionError("wall-clock-limited SFT completed no valid optimizer updates")
@@ -310,13 +332,30 @@ def main() -> None:
     if any(isinstance(value, float) and not math.isfinite(value) for value in metrics.values()):
         raise FloatingPointError("training returned a non-finite metric")
     summary = {
+        "status": (
+            "COMPLETE"
+            if time_limited or final_step == sft["max_steps"]
+            else "INTERRUPTED_FOR_RESUME_TEST"
+        ),
         "artifact_label": sft.get("artifact_label", "SFT_SMOKE_TEST_ONLY"),
         "global_step": final_step,
         "configured_max_steps": sft["max_steps"],
         "stopped_early_for_resume_test": args.stop_after_step is not None,
         "source_adapter": args.source_adapter,
         "source_adapter_digest": source_adapter_digest,
-        "wall_clock_budget_seconds": args.wall_clock_budget_seconds,
+        "allocation_start_epoch": args.allocation_start_epoch,
+        "allocation_end_epoch": args.allocation_end_epoch,
+        "target_allocation_seconds": args.target_allocation_seconds,
+        "effective_deadline_epoch": effective_deadline,
+        "deadline_triggered": (
+            deadline_callback.deadline_triggered if deadline_callback else False
+        ),
+        "save_reserve_seconds": (
+            reserve if deadline_callback is not None else None
+        ),
+        "fallback_next_update_seconds": (
+            sft.get("deadline_next_update_seconds") if deadline_callback else None
+        ),
         "script_elapsed_seconds": time.perf_counter() - script_started,
         "resume": resume_audit,
         "parameter_summary": parameter_summary,

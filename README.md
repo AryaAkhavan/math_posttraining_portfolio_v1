@@ -48,7 +48,7 @@ The versioned technical report is available as [Markdown](reports/Posttraining_M
 - Model/tokenizer: `Qwen/Qwen2.5-Math-1.5B-Instruct` at commit `aafeb0fc6f22cbf0eaeed126eff8be45b0360a35` (Apache-2.0).
 - Dataset: `openai/gsm8k`, configuration `main`, immutable train parquet at commit `740312add88f781978c0658806c59bc2815b9866` (MIT).
 - Development split: seed 42, 7,217 training examples and 256 validation examples, with normalized duplicate questions kept together. The official test split is never loaded or used.
-- Prompt/reward protocol: question-only prompt, one terminal numeric `\boxed{...}` answer, and exact numeric comparison. Gold reasoning is used only as an SFT completion; the GRPO prompt never contains the gold answer.
+- Prompt/reward protocol: question-only prompt and exact numeric comparison. The preferred output is one numeric `\boxed{...}` marker; the frozen parser also accepts one legacy terminal `Final answer: ...` line. Multiple, malformed, or conflicting markers are invalid. Gold reasoning is used only as an SFT completion; the GRPO prompt never contains the gold answer.
 
 ## Reproduce on a Slurm GPU cluster
 

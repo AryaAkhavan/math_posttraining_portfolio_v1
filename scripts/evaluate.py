@@ -12,6 +12,8 @@ from typing import Any
 from math_posttraining.answers import score_completion
 from math_posttraining.io import read_json, read_jsonl, write_json, write_jsonl
 from math_posttraining.prompts import prompt_messages
+from math_posttraining.reporting import prediction_by_id
+from math_posttraining.runtime import should_stop_before_next_unit
 
 
 def synchronize(torch) -> None:
@@ -100,6 +102,36 @@ def summarize(rows: list[dict[str, Any]], mode: str, elapsed: float) -> dict[str
     return summary
 
 
+def write_incomplete_evaluation(
+    *,
+    output_dir: Path,
+    rows: list[dict[str, Any]],
+    fixed_ids: list[str],
+    reason: str,
+) -> None:
+    """Preserve partial predictions without creating a complete summary."""
+
+    write_jsonl(output_dir / "predictions.jsonl", rows)
+    completed_ids = {
+        str(row["id"])
+        for row in rows
+        if row.get("technical_failure") is None and row.get("completion_index") == 0
+    }
+    write_json(
+        output_dir / "INCOMPLETE.json",
+        {
+            "status": "INCOMPLETE",
+            "reason": reason,
+            "expected_examples": len(fixed_ids),
+            "completed_example_ids": len(completed_ids),
+            "prediction_records": len(rows),
+            "missing_ids": [
+                example_id for example_id in fixed_ids if example_id not in completed_ids
+            ],
+        },
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=["baseline", "signal"], required=True)
@@ -107,6 +139,7 @@ def main() -> None:
     parser.add_argument("--data-dir", default="data")
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--adapter")
+    parser.add_argument("--allocation-end-epoch", type=float)
     parser.add_argument(
         "--ids-file",
         help="Fixed IDs to evaluate; defaults to the Stage 1 ID file for the mode",
@@ -146,6 +179,22 @@ def main() -> None:
         raise ValueError("fixed ID file references missing examples")
     examples = [by_id[example_id] for example_id in fixed_ids]
 
+    output_dir = Path(args.output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    stale = [
+        path.name
+        for path in [
+            output_dir / "summary.json",
+            output_dir / "INCOMPLETE.json",
+            output_dir / "predictions.jsonl",
+        ]
+        if path.exists()
+    ]
+    if stale:
+        raise FileExistsError(
+            f"evaluation output already exists in {output_dir}: {stale}"
+        )
+
     if not torch.cuda.is_available():
         raise RuntimeError("evaluation is GPU-only; submit through Slurm")
     set_seed(seed)
@@ -171,12 +220,28 @@ def main() -> None:
     model_load_elapsed = time.perf_counter() - model_load_started
     model.eval()
 
-    output_dir = Path(args.output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
     rows: list[dict[str, Any]] = []
     generation_elapsed = 0.0
+    example_durations: list[float] = []
     with torch.inference_mode():
         for example in examples:
+            if args.allocation_end_epoch is not None and should_stop_before_next_unit(
+                now_epoch=time.time(),
+                deadline_epoch=args.allocation_end_epoch,
+                save_reserve_seconds=float(eval_config["save_reserve_seconds"]),
+                fallback_next_unit_seconds=float(
+                    eval_config["deadline_next_example_seconds"]
+                ),
+                observed_unit_seconds=example_durations,
+            ):
+                reason = "scheduler deadline guard stopped before all fixed IDs"
+                write_incomplete_evaluation(
+                    output_dir=output_dir,
+                    rows=rows,
+                    fixed_ids=fixed_ids,
+                    reason=reason,
+                )
+                raise RuntimeError(reason)
             prompt = tokenizer.apply_chat_template(
                 prompt_messages(example["question"]),
                 tokenize=False,
@@ -196,6 +261,7 @@ def main() -> None:
                 )
                 synchronize(torch)
                 duration = time.perf_counter() - started
+                example_durations.append(duration)
                 generation_elapsed += duration
                 for completion_index, output in enumerate(outputs):
                     padded_generated = output[prompt_tokens:]
@@ -230,13 +296,21 @@ def main() -> None:
                         "technical_failure": f"{type(exc).__name__}: {exc}",
                     }
                 )
-                write_jsonl(output_dir / "predictions.jsonl", rows)
+                write_incomplete_evaluation(
+                    output_dir=output_dir,
+                    rows=rows,
+                    fixed_ids=fixed_ids,
+                    reason=f"technical failure: {type(exc).__name__}: {exc}",
+                )
                 raise
             write_jsonl(output_dir / "predictions.jsonl", rows)
 
     summary = summarize(rows, args.mode, generation_elapsed)
+    if args.mode == "baseline":
+        prediction_by_id(rows, fixed_ids)
     summary.update(
         {
+            "status": "COMPLETE",
             "example_count": len(examples),
             "seed": seed,
             "generation_settings": generation_settings,
@@ -246,6 +320,7 @@ def main() -> None:
             "requested_tokenizer_revision": model_config["tokenizer_revision"],
             "resolved_tokenizer_revision": tokenizer.init_kwargs.get("_commit_hash"),
             "adapter": args.adapter,
+            "allocation_end_epoch": args.allocation_end_epoch,
             "dtype": str(dtype),
             "model_and_adapter_load_seconds": model_load_elapsed,
             "peak_allocated_gpu_bytes": torch.cuda.max_memory_allocated(),

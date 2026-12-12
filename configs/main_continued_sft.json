@@ -6,7 +6,7 @@
   "planning_range_training_minutes": [20, 30],
   "resource_budget": "stop when measured allocated GPU-seconds match the main GRPO arm",
   "execution_config": "configs/main_comparison.json",
-  "status": "prepared_not_authorized",
+  "status": "authorized_pending_execution",
   "training_order": "fixed seeded order from the frozen training split",
   "validation_examples": 256
 }

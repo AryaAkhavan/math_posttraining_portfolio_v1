@@ -12,11 +12,13 @@ from typing import Any
 from math_posttraining.grpo_reference import assert_reference_matches_trainer_config
 from math_posttraining.io import read_json, read_jsonl, write_json, write_jsonl
 from math_posttraining.rewards import completion_text, exact_answer_reward
+from math_posttraining.runtime import effective_deadline_epoch, training_completion_status
 from math_posttraining.training_audit import (
     FiniteTrainingCallback,
     adapter_digest,
     assert_adapter_digest,
     frozen_parameter_probe,
+    stop_before_deadline_callback,
     summarize_update_timings,
     trainable_parameter_summary,
 )
@@ -209,7 +211,12 @@ def main() -> None:
     parser.add_argument("--sft-adapter", required=True)
     parser.add_argument("--output-dir", default="checkpoints/grpo_smoke")
     parser.add_argument("--signal-predictions")
+    parser.add_argument("--allocation-start-epoch", type=float)
+    parser.add_argument("--allocation-end-epoch", type=float)
     args = parser.parse_args()
+
+    if (args.allocation_start_epoch is None) != (args.allocation_end_epoch is None):
+        raise ValueError("allocation start and end must be supplied together")
 
     import torch
     from datasets import Dataset
@@ -281,6 +288,22 @@ def main() -> None:
         output_dir / "reward_alignment.jsonl", grpo["num_generations"]
     )
     finite_callback = FiniteTrainingCallback.build(output_dir / "finite_training_audit.json")
+    deadline_callback = None
+    effective_deadline = None
+    callbacks = [finite_callback]
+    if args.allocation_start_epoch is not None:
+        effective_deadline = effective_deadline_epoch(
+            allocation_start_epoch=args.allocation_start_epoch,
+            allocation_end_epoch=args.allocation_end_epoch,
+        )
+        deadline_callback = stop_before_deadline_callback(
+            deadline_epoch=effective_deadline,
+            save_reserve_seconds=float(grpo["save_reserve_seconds"]),
+            fallback_next_update_seconds=float(
+                grpo["deadline_next_update_seconds"]
+            ),
+        )
+        callbacks.append(deadline_callback)
     production_tensor_audits: list[dict[str, Any]] = []
 
     # A narrow subclass is used only to observe the exact tensors handed to
@@ -318,7 +341,8 @@ def main() -> None:
         logging_first_step=True,
         log_completions=True,
         save_strategy="steps",
-        save_steps=grpo["max_steps"],
+        save_steps=grpo.get("checkpoint_steps", grpo["max_steps"]),
+        save_total_limit=4,
         report_to="none",
         seed=grpo["seed"],
         data_seed=grpo["seed"],
@@ -331,14 +355,20 @@ def main() -> None:
         args=training_args,
         train_dataset=dataset,
         processing_class=tokenizer,
-        callbacks=[finite_callback],
+        callbacks=callbacks,
     )
 
     started = time.perf_counter()
     train_output = trainer.train()
     elapsed = time.perf_counter() - started
-    if trainer.state.global_step != grpo["max_steps"]:
-        raise AssertionError("GRPO smoke run did not reach its configured updates")
+    completion_status = training_completion_status(
+        completed_updates=trainer.state.global_step,
+        configured_updates=grpo["max_steps"],
+        deadline_triggered=(
+            deadline_callback.deadline_triggered if deadline_callback else False
+        ),
+    )
+    complete = completion_status == "COMPLETE"
     if not production_tensor_audits:
         raise AssertionError("production loss tensor audit never ran")
 
@@ -352,15 +382,29 @@ def main() -> None:
     frozen_after = dict(model.named_parameters())[frozen_name].detach().reshape(-1)[: frozen_before.numel()].float().cpu()
     if not torch.equal(frozen_before, frozen_after):
         raise AssertionError(f"frozen base probe changed: {frozen_name}")
-    final_adapter = output_dir / "final_adapter"
-    trainer.save_model(str(final_adapter))
+    artifact_path = (
+        output_dir / "final_adapter"
+        if complete
+        else output_dir / f"incomplete_adapter_step_{trainer.state.global_step}"
+    )
+    trainer.save_model(str(artifact_path))
+    trainer.save_state()
+    recovery_checkpoint = output_dir / f"checkpoint-{trainer.state.global_step}"
+    recovery_state_files = [
+        "optimizer.pt",
+        "scheduler.pt",
+        "trainer_state.json",
+        "rng_state.pth",
+    ]
+    recovery_state_complete = all(
+        (recovery_checkpoint / name).is_file() for name in recovery_state_files
+    )
 
     metrics = dict(train_output.metrics)
     if any(isinstance(value, float) and not math.isfinite(value) for value in metrics.values()):
         raise FloatingPointError("GRPO training returned a non-finite metric")
-    write_json(
-        output_dir / "summary.json",
-        {
+    summary = {
+            "status": completion_status,
             "artifact_label": grpo.get("artifact_label", "GRPO_SMOKE_TEST_ONLY"),
             "source_sft_adapter": args.sft_adapter,
             "source_sft_adapter_digest": source_adapter_digest,
@@ -391,14 +435,46 @@ def main() -> None:
                 "top_p": grpo["top_p"],
             },
             "training_elapsed_seconds": elapsed,
+            "allocation_start_epoch": args.allocation_start_epoch,
+            "allocation_end_epoch": args.allocation_end_epoch,
+            "effective_deadline_epoch": effective_deadline,
+            "deadline_triggered": (
+                deadline_callback.deadline_triggered if deadline_callback else False
+            ),
+            "checkpoint_steps": grpo.get("checkpoint_steps", grpo["max_steps"]),
+            "save_reserve_seconds": grpo.get("save_reserve_seconds"),
+            "fallback_next_update_seconds": grpo.get(
+                "deadline_next_update_seconds"
+            ),
+            "recovery_checkpoint": str(recovery_checkpoint),
+            "recovery_state_complete": recovery_state_complete,
             "model_and_adapter_load_seconds": model_load_elapsed,
             "optimizer_update_timings": summarize_update_timings(finite_callback.events),
             "metrics": metrics,
             "peak_allocated_gpu_bytes": torch.cuda.max_memory_allocated(),
             "peak_reserved_gpu_bytes": torch.cuda.max_memory_reserved(),
-            "final_adapter": str(final_adapter),
-        },
-    )
+            "adapter_artifact": str(artifact_path),
+        }
+    write_json(output_dir / "summary.json", summary)
+    if not complete:
+        write_json(
+            output_dir / "INCOMPLETE.json",
+            {
+                "reason": "scheduler deadline guard stopped before 256 updates",
+                "completed_updates": trainer.state.global_step,
+                "configured_updates": grpo["max_steps"],
+                "adapter_artifact": str(artifact_path),
+                "recovery_checkpoint": str(recovery_checkpoint),
+                "recovery_state_complete": recovery_state_complete,
+            },
+        )
+        if not recovery_state_complete:
+            raise RuntimeError(
+                "GRPO is incomplete and its recoverable Trainer checkpoint is missing state"
+            )
+        raise RuntimeError(
+            f"GRPO incomplete: {trainer.state.global_step}/{grpo['max_steps']} updates"
+        )
 
 
 if __name__ == "__main__":

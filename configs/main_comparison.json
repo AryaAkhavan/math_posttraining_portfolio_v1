@@ -1,5 +1,5 @@
 {
-  "status": "prepared_not_authorized",
+  "status": "authorized_pending_execution",
   "model": {
     "id": "Qwen/Qwen2.5-Math-1.5B-Instruct",
     "license": "Apache-2.0",
@@ -13,6 +13,8 @@
   "evaluation": {
     "baseline_seed": 20261211,
     "completion_max_tokens": 1024,
+    "deadline_next_example_seconds": 45,
+    "save_reserve_seconds": 30,
     "validation_ids": "data/main_validation_ids.json",
     "validation_examples": 256
   },
@@ -41,7 +43,10 @@
     "seed": 20261218,
     "temperature": 0.8,
     "top_p": 0.95,
-    "train_examples": 256
+    "train_examples": 256,
+    "checkpoint_steps": 64,
+    "deadline_next_update_seconds": 30,
+    "save_reserve_seconds": 60
   },
   "sft": {
     "artifact_label": "COMPUTE_MATCHED_CONTINUED_SFT_ARM",
@@ -52,6 +57,7 @@
     "max_length": 1536,
     "max_steps": 450,
     "per_device_train_batch_size": 1,
+    "deadline_next_update_seconds": 10,
     "save_reserve_seconds": 45,
     "save_steps": 450,
     "seed": 20261219,
@@ -83,6 +89,44 @@
     ],
     "match_rule": "continued SFT targets the completed main GRPO job's allocated GPU-seconds; report the observed mismatch",
     "same_hardware": "one NVIDIA L40S"
+  },
+  "execution_inputs": {
+    "main_grpo": [
+      {
+        "path": "data/main_grpo_train_ids.json",
+        "sha256": "6c3e084267e567edf722037ec1b95f55112a8c315ae114672f663874fc68c09e",
+        "json_array_count": 256
+      },
+      {
+        "path": "data/main_grpo_train.jsonl",
+        "sha256": "4eb40ac3515cfa7492669873d85ccf6d9a47834a4eeb60ee9dc6f99e3151f751"
+      }
+    ],
+    "main_continued_sft": [
+      {
+        "path": "data/main_continued_sft_train_ids.json",
+        "sha256": "a0b2900d47334563764365163ccbc6450628d0ea4f96b013aff8b1ac95023578",
+        "json_array_count": 7217
+      },
+      {
+        "path": "data/main_continued_sft_train.jsonl",
+        "sha256": "d84b6282efcc85c2cf09f40a24ad39e38df9869be294dab2058330c33a2a8252"
+      }
+    ],
+    "main_grpo_eval": [
+      {
+        "path": "data/main_validation_ids.json",
+        "sha256": "e5ca7f914c6727a011cffe57ae433a79dc933aeaf3dc48fdb17fb4ff85b70359",
+        "json_array_count": 256
+      }
+    ],
+    "main_continued_sft_eval": [
+      {
+        "path": "data/main_validation_ids.json",
+        "sha256": "e5ca7f914c6727a011cffe57ae433a79dc933aeaf3dc48fdb17fb4ff85b70359",
+        "json_array_count": 256
+      }
+    ]
   },
   "gpu_budget": {
     "limit_gpu_minutes": 240,

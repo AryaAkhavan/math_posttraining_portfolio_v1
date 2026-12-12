@@ -7,6 +7,7 @@ __pycache__/
 .env
 .env.*
 *.local
+.DS_Store
 private/
 
 # Downloaded data, generated predictions, logs, and model artifacts.

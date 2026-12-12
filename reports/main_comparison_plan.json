@@ -1,5 +1,5 @@
 {
-  "status": "prepared_not_authorized",
+  "status": "authorized_pending_execution",
   "shared_sft_adapter": {
     "path": "checkpoints/main_sft/final_adapter",
     "expected_digest": "2f1a20b3eb7227434a1893a17208469457c09d0abcaabe043f98fd8ec2b17c8e"
@@ -32,5 +32,17 @@
     "observed_mixed_groups": 22,
     "passes": true,
     "timing_note": "later operational decision; outcomes were inspected before this threshold was supplied"
+  },
+  "checkpoint_and_deadline_policy": {
+    "grpo_checkpoint_every_updates": 64,
+    "grpo_required_updates": 256,
+    "grpo_save_reserve_seconds": 60,
+    "grpo_next_update_reserve_seconds": 30,
+    "continued_sft_save_reserve_seconds": 45,
+    "continued_sft_next_update_reserve_seconds": 10,
+    "evaluation_save_reserve_seconds": 30,
+    "evaluation_next_example_reserve_seconds": 45,
+    "deadline_boundary": "actual Slurm allocation start and projected end",
+    "incomplete_policy": "preserve partial artifacts, record allocation, and stop without retry"
   }
 }
