@@ -75,6 +75,23 @@ Run only one project job at a time and record every completed or failed allocati
 
 The Stage 1 scripts are `baseline.sbatch`, `reward_signal.sbatch`, `sft_smoke.sbatch`, `sft_verify.sbatch`, and `grpo_smoke.sbatch`. The bounded follow-up scripts are `main_original_eval.sbatch`, `main_sft.sbatch`, `main_sft_eval.sbatch`, `post_sft_signal.sbatch`, and conditionally `main_grpo_live_check.sbatch`. See the configs before submitting: time limits and phase names are deliberately explicit.
 
+The measured follow-up is reproduced sequentially—never submit these concurrently:
+
+```bash
+.venv/bin/python scripts/gpu_budget.py initialize --config configs/followup.json
+
+sbatch --account="$SLURM_ACCOUNT" --partition="$SLURM_PARTITION" \
+  --export=ALL,MPT_SCRATCH_DIR="$MPT_SCRATCH_DIR" slurm/main_original_eval.sbatch
+.venv/bin/python scripts/gpu_budget.py record --config configs/followup.json \
+  --phase main_original_eval --job-id JOB_ID
+
+# Repeat submit-then-record for main_sft, main_sft_eval, and post_sft_signal.
+# Submit main_grpo_live_check only when the complete signal summary has a
+# mixed_reward_groups value greater than zero.
+```
+
+The corresponding ledger phase names are `main_sft`, `main_sft_eval`, `post_sft_signal`, and `main_grpo_live_check`. Inspect `summary.json` after each phase before continuing.
+
 ## Outputs and boundaries
 
 - `data/`: frozen JSONL splits and fixed ID selections.
