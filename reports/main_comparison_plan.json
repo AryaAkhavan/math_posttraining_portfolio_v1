@@ -1,5 +1,5 @@
 {
-  "status": "grpo_complete_sft_amendment_frozen",
+  "status": "stopped_after_continued_sft_setup_failure",
   "execution_commit": "71ec16314a3515d10802ec054a96f0144f861aa9",
   "resume_execution_commit": "00a313fcd726e2094763358ddac537dd6517242a",
   "shared_sft_adapter": {
@@ -18,11 +18,11 @@
   },
   "compute": {
     "already_allocated_gpu_seconds": 6659,
-    "comparison_allocated_gpu_seconds": 2344,
-    "cumulative_allocated_gpu_seconds": 9003,
-    "remaining_authorized_gpu_seconds": 12597,
+    "comparison_allocated_gpu_seconds": 2369,
+    "cumulative_allocated_gpu_seconds": 9028,
+    "remaining_authorized_gpu_seconds": 12572,
     "comparison_static_max_gpu_seconds": 14400,
-    "unused_comparison_ceiling_gpu_seconds": 12056,
+    "unused_comparison_ceiling_gpu_seconds": 12031,
     "phase_max_minutes": {
       "main_grpo_original_attempt": 25,
       "main_grpo_resume_attempt": 15,
@@ -90,23 +90,31 @@
       "adapter_changed_this_allocation": true
     },
     "main_continued_sft": {
-      "status": "authorized_pending_submission"
+      "job_id": "8752246",
+      "slurm_state": "FAILED",
+      "artifact_status": "ABSENT",
+      "allocated_gpu_seconds": 25,
+      "optimizer_updates": 0,
+      "target_allocation_seconds": 2344,
+      "configured_max_steps": 704,
+      "source_adapter": "checkpoints/main_sft/final_adapter",
+      "failure": "pinned SFTConfig rejected the unsupported warmup_ratio keyword before trainer construction",
+      "automatic_retry_submitted": false
     },
     "main_grpo_eval": {
-      "status": "authorized_pending_submission"
+      "status": "not_run_stopped_after_sft_failure"
     },
     "main_continued_sft_eval": {
-      "status": "authorized_pending_submission"
+      "status": "not_run_stopped_after_sft_failure"
     }
   },
   "next_decision": {
     "automatic_fresh_retry_authorized": false,
     "checkpoint_246_resume_completed": true,
-    "latest_recovery_checkpoint": "checkpoints/main_grpo_resume/checkpoint-246",
-    "remaining_configured_updates": 10,
-    "remaining_phase_static_max_gpu_seconds": 10800,
-    "project_worst_case_gpu_seconds": 19803,
-    "comparison_worst_case_gpu_seconds": 13144,
+    "final_grpo_checkpoint": "checkpoints/main_grpo_resume_246/checkpoint-256",
+    "remaining_grpo_updates": 0,
+    "sequence_stopped_on_genuine_execution_failure": true,
+    "additional_gpu_work_requires_new_explicit_instruction": true,
     "sft_step_ceiling_amendment": {
       "status": "frozen_before_training",
       "original_max_steps": 450,
@@ -114,10 +122,14 @@
       "rule": "ceil(450 * actual_total_grpo_allocation_seconds / 1500)",
       "actual_total_grpo_allocation_seconds": 2344,
       "amended_max_steps": 704,
-      "lr_schedule": "linear, zero warmup, 704-step horizon"
+      "lr_schedule": "linear, warmup_steps=0, 704-step horizon",
+      "attempted_job_id": "8752246",
+      "attempt_result": "failed_before_trainer_construction_or_optimizer_updates",
+      "compatibility_correction": "warmup_ratio replaced by installed SFTConfig warmup_steps; CPU signature test added; no retry submitted"
     },
     "authorized_cumulative_cap_gpu_seconds": 21600,
     "authorized_comparison_cap_gpu_seconds": 14400,
-    "scientific_settings_changed": false
+    "grpo_scientific_settings_changed": false,
+    "sft_schedule_amended_before_training": true
   }
 }

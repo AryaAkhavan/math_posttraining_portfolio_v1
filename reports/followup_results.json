@@ -1,6 +1,6 @@
 {
-  "status": "complete_with_stopped_comparison_attempt",
-  "scope": "bounded development diagnostic plus an incomplete first comparison phase; no partial checkpoint was evaluated",
+  "status": "complete_with_grpo_training_arm_and_stopped_sft_setup_failure",
+  "scope": "bounded development diagnostic plus a complete GRPO training arm; continued SFT failed before trainer construction and no new endpoint was evaluated",
   "endpoint_evaluation": {
     "fixed_validation_examples": 256,
     "original": {
@@ -130,7 +130,7 @@
     "peak_allocated_gpu_bytes": 3507147776
   },
   "authorized_comparison_attempt": {
-    "status": "stopped_after_incomplete_main_grpo_resume",
+    "status": "stopped_after_continued_sft_setup_failure",
     "execution_commit": "71ec16314a3515d10802ec054a96f0144f861aa9",
     "resume_execution_commit": "00a313fcd726e2094763358ddac537dd6517242a",
     "main_grpo": {
@@ -174,17 +174,46 @@
       "recovery_state_complete": true,
       "endpoint_evaluated": false
     },
-    "combined_partial_grpo": {
-      "completed_updates": 246,
+    "main_grpo_resume_246": {
+      "job_id": "8752209",
+      "slurm_state": "COMPLETED",
+      "artifact_status": "COMPLETE",
+      "resumed_from_update": 246,
+      "completed_updates": 256,
       "configured_updates": 256,
-      "mixed_reward_groups": 120,
-      "all_correct_groups": 109,
-      "all_incorrect_groups": 17,
-      "nonzero_gradient_updates": 120,
-      "zero_gradient_updates": 126,
-      "allocated_gpu_seconds": 2213
+      "allocated_gpu_seconds": 131,
+      "training_seconds": 68.33386598713696,
+      "mixed_reward_groups_this_allocation": 5,
+      "all_correct_groups_this_allocation": 5,
+      "all_incorrect_groups_this_allocation": 0,
+      "nonzero_gradient_updates_this_allocation": 5,
+      "zero_gradient_updates_this_allocation": 5,
+      "resume_fidelity_verified": true,
+      "adapter_changed": true,
+      "frozen_base_probe_unchanged": true,
+      "final_adapter_present": true,
+      "endpoint_evaluated": false
     },
-    "main_continued_sft": "not run",
+    "combined_grpo": {
+      "completed_updates": 256,
+      "configured_updates": 256,
+      "mixed_reward_groups": 125,
+      "all_correct_groups": 114,
+      "all_incorrect_groups": 17,
+      "nonzero_gradient_updates": 125,
+      "zero_gradient_updates": 131,
+      "allocated_gpu_seconds": 2344,
+      "final_adapter_present": true
+    },
+    "main_continued_sft": {
+      "job_id": "8752246",
+      "slurm_state": "FAILED",
+      "allocated_gpu_seconds": 25,
+      "optimizer_updates": 0,
+      "artifact_present": false,
+      "failure": "SFTConfig rejected unsupported warmup_ratio before trainer construction",
+      "retry_submitted": false
+    },
     "main_grpo_endpoint": "not run",
     "continued_sft_endpoint": "not run",
     "direct_primary_contrast": "unavailable because neither continuation produced two completed, evaluated endpoints"
@@ -192,10 +221,10 @@
   "gpu_budget": {
     "stage1_gpu_seconds": 1955,
     "followup_gpu_seconds": 4704,
-    "comparison_attempt_gpu_seconds": 2213,
-    "cumulative_gpu_seconds": 8872,
-    "cumulative_gpu_hours": 2.4644444444,
-    "remaining_gpu_seconds": 12728,
+    "comparison_attempt_gpu_seconds": 2369,
+    "cumulative_gpu_seconds": 9028,
+    "cumulative_gpu_hours": 2.5077777778,
+    "remaining_gpu_seconds": 12572,
     "hard_limit_gpu_seconds": 21600,
     "comparison_limit_gpu_seconds": 14400
   }

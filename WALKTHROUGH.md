@@ -110,3 +110,17 @@ and adapter digests at both allocation boundaries. Only then may Transformers
 restore step 246 and fast-forward the fixed dataloader to group 246. The ten new
 groups are written to a third directory; earlier checkpoints and audit records
 remain unchanged.
+
+That final recovery completed all ten remaining groups. Five were mixed and
+produced nonzero LoRA gradients; five were uniform and produced zero gradients.
+Across the complete 256-group arm, the counts are 125 mixed and 131 uniform,
+with a changed adapter and unchanged frozen-base probe.
+
+The subsequent continued-SFT allocation exposed a configuration compatibility
+bug before training: Transformers 5.27/TRL 1.20 names the zero-warmup argument
+`warmup_steps`, not `warmup_ratio`. Manifest, data, adapter, GPU, and budget
+checks had passed, but `SFTConfig` construction raised before `SFTTrainer` or an
+optimizer existed. The 25-second failure is counted, no artifact is promoted,
+and no evaluation was submitted. The corrected code uses `warmup_steps=0` and
+constructs the exact pinned configuration in a CPU test; it has not been
+silently retried on GPU.

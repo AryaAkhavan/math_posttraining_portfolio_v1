@@ -27,14 +27,14 @@
     "max_steps": 450,
     "grpo_target_seconds": 1500,
     "lr_scheduler_type": "linear",
-    "warmup_ratio": 0.0
+    "warmup_steps": 0
   },
   "amendment": {
     "calculation": "ceil(450 * 2344 / 1500)",
     "max_steps": 704,
     "save_steps": 704,
     "lr_scheduler_type": "linear",
-    "warmup_ratio": 0.0,
+    "warmup_steps": 0,
     "lr_schedule_horizon_steps": 704
   },
   "data_exposure_at_ceiling": {

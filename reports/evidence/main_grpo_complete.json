@@ -1,0 +1,56 @@
+{
+  "status": "COMPLETE",
+  "scientific_use": "complete training arm; endpoint evaluation was not run",
+  "execution_commit": "c21d30e17f5fb2a0ce55afe6119fd3504d4c2d7f",
+  "final_recovery_job": {
+    "job_id": "8752209",
+    "slurm_state": "COMPLETED",
+    "allocated_gpu_seconds": 131,
+    "gpu_count": 1,
+    "gpu_model": "NVIDIA L40S",
+    "resumed_from_global_step": 246,
+    "completed_global_step": 256,
+    "training_seconds": 68.33386598713696
+  },
+  "resume_fidelity": {
+    "checkpoint_adapter_sha256": "ac19bad38fe555787ef43dcab078846c5cc94aca57641bef76d78f7536a711ac",
+    "expected_train_begin_adapter_digest": "826bca46be02252434b7987218ed44efad34edd96f7c72f6cfc895135930260a",
+    "prior_reward_groups_verified": 246,
+    "prior_tensor_audits_verified": 246,
+    "preserved_segments": [
+      {"first_group": 0, "end_group_exclusive": 211},
+      {"first_group": 211, "end_group_exclusive": 246}
+    ],
+    "optimizer_state_restored": true,
+    "scheduler_state_restored": true,
+    "trainer_state_restored": true,
+    "rng_state_restored": true
+  },
+  "final_segment": {
+    "optimizer_updates": 10,
+    "mixed_reward_groups": 5,
+    "all_correct_groups": 5,
+    "all_incorrect_groups": 0,
+    "nonzero_gradient_updates": 5,
+    "zero_gradient_updates": 5,
+    "nonzero_gradient_l2_min": 0.2228080205752443,
+    "nonzero_gradient_l2_max": 0.49969385979228415,
+    "nonzero_gradient_l2_mean": 0.32650762514702747,
+    "adapter_changed": true,
+    "frozen_base_probe_unchanged": true,
+    "peak_allocated_gpu_bytes": 3565193728,
+    "peak_reserved_gpu_bytes": 4007657472
+  },
+  "complete_arm": {
+    "optimizer_updates": 256,
+    "sampled_completions": 1024,
+    "mixed_reward_groups": 125,
+    "all_correct_groups": 114,
+    "all_incorrect_groups": 17,
+    "nonzero_gradient_updates": 125,
+    "zero_gradient_updates": 131,
+    "allocated_gpu_seconds_across_all_grpo_jobs": 2344,
+    "final_adapter": "checkpoints/main_grpo_resume_246/final_adapter",
+    "endpoint_evaluated": false
+  }
+}

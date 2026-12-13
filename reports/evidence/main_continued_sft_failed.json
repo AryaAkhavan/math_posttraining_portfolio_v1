@@ -1,0 +1,44 @@
+{
+  "status": "FAILED_BEFORE_TRAINER_CONSTRUCTION",
+  "scientific_use": "execution-failure evidence only; no trained SFT arm exists",
+  "execution_commit": "3a76ed3fab0791fee090c48e37f707a768aea7c2",
+  "job": {
+    "job_id": "8752246",
+    "slurm_state": "FAILED",
+    "queue_wait_seconds": 7,
+    "allocated_gpu_seconds": 25,
+    "gpu_count": 1,
+    "gpu_model": "NVIDIA L40S"
+  },
+  "frozen_plan": {
+    "source_adapter": "checkpoints/main_sft/final_adapter",
+    "source_adapter_digest": "2f1a20b3eb7227434a1893a17208469457c09d0abcaabe043f98fd8ec2b17c8e",
+    "target_allocation_seconds": 2344,
+    "max_steps": 704,
+    "lr_scheduler_type": "linear",
+    "zero_warmup": true
+  },
+  "failure": {
+    "stage": "SFTConfig construction after model and adapter loading",
+    "exception_type": "TypeError",
+    "message": "SFTConfig.__init__() got an unexpected keyword argument 'warmup_ratio'",
+    "optimizer_updates": 0,
+    "output_artifacts_present": false
+  },
+  "response": {
+    "allocation_recorded": true,
+    "automatic_retry_submitted": false,
+    "endpoint_jobs_submitted": false,
+    "compatibility_correction": "Use the pinned SFTConfig warmup_steps=0 field and cover it with an installed-version constructor test.",
+    "correction_verified_on_gpu": false
+  },
+  "budget_after_recording": {
+    "comparison_gpu_seconds": 2369,
+    "cumulative_gpu_seconds": 9028,
+    "cumulative_gpu_hours": 2.5077777777777777,
+    "remaining_gpu_seconds": 12572,
+    "development_limit_gpu_seconds": 21600,
+    "comparison_limit_gpu_seconds": 14400,
+    "outstanding_reservations": 0
+  }
+}

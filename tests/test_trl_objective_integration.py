@@ -3,6 +3,7 @@
 from collections import defaultdict
 import importlib.metadata
 import importlib.util
+import tempfile
 from types import MethodType, SimpleNamespace
 import unittest
 
@@ -180,6 +181,24 @@ class InstalledTrlObjectiveTests(unittest.TestCase):
                 accumulation_steps=2,
                 steps_per_generation=2,
             )
+
+    def test_pinned_sft_config_accepts_frozen_schedule_fields(self):
+        from trl import SFTConfig
+
+        with tempfile.TemporaryDirectory() as output_dir:
+            config = SFTConfig(
+                output_dir=output_dir,
+                max_steps=704,
+                learning_rate=1e-4,
+                lr_scheduler_type="linear",
+                warmup_steps=0,
+                use_cpu=True,
+                report_to="none",
+            )
+
+        self.assertEqual(config.max_steps, 704)
+        self.assertEqual(config.lr_scheduler_type.value, "linear")
+        self.assertEqual(config.warmup_steps, 0)
 
 
 if __name__ == "__main__":

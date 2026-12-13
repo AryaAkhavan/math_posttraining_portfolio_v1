@@ -1,6 +1,6 @@
 # Executing the prepared main comparison
 
-Status: **GRPO complete; continued-SFT amendment frozen before submission**. Job `8752209` restored checkpoint 246 and finished at 256 total updates in 131 allocated seconds. All GRPO allocations total 2,344 seconds. Continued SFT is configured for that wall-clock target with the explicit 704-step schedule ceiling described below.
+Status: **stopped after a genuine continued-SFT setup failure**. Job `8752209` restored checkpoint 246 and finished at 256 total GRPO updates. Continued-SFT job `8752246` then failed before trainer construction or any optimizer update because pinned `SFTConfig` does not accept `warmup_ratio`. Its 25-second allocation is recorded; no retry or endpoint job was submitted.
 
 ## Fixed boundary
 
@@ -12,7 +12,7 @@ Status: **GRPO complete; continued-SFT amendment frozen before submission**. Job
 - Every job verifies the recorded input hashes and actual single NVIDIA L40S before model work. Training jobs also verify the shared source-adapter digest before optimization.
 - Scheduler start/end timestamps define the deadline, so common setup, loading, training, saving, and cleanup share the allocation. A partial training or evaluation is marked `INCOMPLETE`, retained, and never promoted to an endpoint.
 
-The cumulative development ceiling is 360 one-GPU minutes and the comparison ceiling is 240 minutes. The first two GRPO allocations used 2,213 seconds; total project use is 8,872/21,600 seconds. The remaining ceilings are 20 minutes for the checkpoint-246 resume and 60 minutes each for continued SFT and both endpoint evaluations. Their 12,000-second static maximum gives worst cases of 20,872/21,600 project seconds and 14,213/14,400 comparison seconds.
+The cumulative development ceiling is 360 one-GPU minutes and the comparison ceiling is 240 minutes. All three GRPO allocations used 2,344 seconds; the failed SFT setup adds 25. Total project use is 9,028/21,600 seconds and comparison use is 2,369/14,400 seconds. No reservation remains.
 
 ## Measured stop boundary
 
@@ -101,6 +101,15 @@ The SFT deadline is the earlier of the scheduler end and scheduler-start plus th
 .venv/bin/python scripts/summarize_compute_match.py
 ```
 
+The first SFT submission passed manifest, data-integrity, adapter-lineage, GPU,
+and budget checks, then failed while constructing the pinned `SFTConfig`:
+`warmup_ratio` is not a supported Transformers 5.27/TRL 1.20 argument. No
+trainer or optimizer existed yet and no output artifact was created. The code
+now uses the installed API's equivalent `warmup_steps=0` field, and the pinned
+test suite constructs that exact schedule on CPU. This is a compatibility
+correction, not evidence from a successful training retry; the sequence remains
+stopped until a new allocation is explicitly authorized.
+
 Then run each evaluation sequentially with the same verify, admit, submit, reserve, record, and `validate_phase_output.py` sequence, using phase names `main_grpo_eval` and `main_continued_sft_eval`. Finally regenerate the paired evidence with all four endpoints and the direct between-arm contrast:
 
 ```bash
@@ -131,4 +140,4 @@ export MAIN_CONTINUED_SFT_EVAL_SECONDS=$(
 
 If every phase completes, the primary result is `main_grpo_minus_continued_sft`: its paired percentage-point difference, wins/losses/ties, and seeded 10,000-resample fixed-question interval. Report continuation training costs separately from endpoint-evaluation costs. Do not infer the direct contrast from separate intervals, call equal update counts compute matching, or interpret a single training seed as seed-to-seed uncertainty.
 
-Stop without a fresh retry if checkpoint-246 recovery is invalid or the new resume genuinely fails. Otherwise reconcile its actual allocation, freeze the SFT amendment, and continue sequentially through SFT and both endpoints without routine confirmation.
+The genuine SFT execution failure triggered the stopping rule. Do not submit a corrected SFT retry or either endpoint without a new explicit instruction.

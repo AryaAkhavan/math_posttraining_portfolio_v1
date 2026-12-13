@@ -39,13 +39,13 @@ See [FOLLOWUP_REPORT.md](FOLLOWUP_REPORT.md) and [reports/followup_results.json]
 
 ## Controlled-comparison attempt
 
-The exact execution revision was `71ec16314a3515d10802ec054a96f0144f861aa9`. Job `8728865` used one NVIDIA L40S for 1,400 allocated seconds and completed 211 of the required 256 fixed GRPO updates. The full-job deadline guard reserved enough time for a recoverable checkpoint and incomplete adapter, then the entry point exited nonzero as designed. The phase validator rejected the artifact, so continued SFT and both new endpoint evaluations were not submitted.
+The GRPO arm required three preserved allocations. Job `8728865` reached 211/256 updates, job `8751349` faithfully resumed to 246, and job `8752209` restored the complete checkpoint state and finished at 256 total updates. The final recovery preflight validated both earlier reward/tensor histories, optimizer, scheduler, Trainer, RNG, fixed data position, and adapter-digest continuity before the last ten updates ran.
 
-The first partial run found 104 mixed, 93 all-correct, and 14 all-incorrect groups. A later authorized checkpoint-211 resume was verified against model, optimizer, scheduler, Trainer, RNG, adapter-digest, and fixed-data state, but its 15-minute job also stopped incomplete at update 246. Across both allocations, 120 mixed groups produced 120 nonzero LoRA-gradient updates; 126 uniform groups produced zero gradients. These measurements diagnose optimization only: there is still no GRPO endpoint accuracy or direct GRPO-minus-continued-SFT contrast.
+The complete GRPO arm contains 125 mixed, 114 all-correct, and 17 all-incorrect groups. Exactly 125 updates had nonzero LoRA gradients and 131 uniform groups had zero gradients; the adapter changed while the frozen base did not. These remain optimization measurements because no GRPO endpoint evaluation ran.
 
-Cumulative project allocation is 8,872 seconds (2.4644 GPU-hours), including both failed GRPO allocations. Continued SFT and endpoint jobs were not submitted. See the [v3 Markdown report](reports/Posttraining_Mathematical_Reasoning_Fixed_Compute_2026-12-13_v3.md), [v3 PDF](reports/Posttraining_Mathematical_Reasoning_Fixed_Compute_2026-12-13_v3.pdf), [first incomplete-run evidence](reports/evidence/main_grpo_incomplete.json), and [resume evidence](reports/evidence/main_grpo_resume_incomplete.json).
+Cumulative project allocation is 9,028 seconds (2.5078 GPU-hours). After freezing the 2,344-second compute target and explicit 704-step linear schedule, continued-SFT job `8752246` failed before trainer construction: pinned `SFTConfig` rejected the unsupported `warmup_ratio` keyword. No optimizer step or SFT artifact exists. The allocation was recorded and the sequence stopped without a retry or either endpoint evaluation, so the direct comparison remains unavailable.
 
-A checkpoint-246-only recovery is now authorized. Its preflight validates the complete two-segment history before restoring state; no fresh GRPO restart is permitted. Continued SFT remains gated on that recovery and on a committed, explicit amendment resolving the original 450-step ceiling against the actual total cost of all GRPO allocations.
+The compatibility correction now uses pinned `SFTConfig`'s supported `warmup_steps=0` field and has a constructor test, but it has not been exercised by another GPU job. See the v4 report and machine-readable GRPO, SFT-amendment, and failure evidence under `reports/evidence/`.
 
 ## My contribution
 

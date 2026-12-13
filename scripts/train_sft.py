@@ -68,7 +68,7 @@ def main() -> None:
     config = read_json(args.config)
     sft = config["sft"]
     lr_scheduler_type = sft.get("lr_scheduler_type", "linear")
-    warmup_ratio = float(sft.get("warmup_ratio", 0.0))
+    warmup_steps = int(sft.get("warmup_steps", 0))
     lora = config["lora"]
     model_config = config["model"]
     set_seed(sft["seed"])
@@ -183,7 +183,7 @@ def main() -> None:
         gradient_accumulation_steps=sft["gradient_accumulation_steps"],
         learning_rate=sft["learning_rate"],
         lr_scheduler_type=lr_scheduler_type,
-        warmup_ratio=warmup_ratio,
+        warmup_steps=warmup_steps,
         max_length=sft["max_length"],
         completion_only_loss=True,
         bf16=dtype == torch.bfloat16,
@@ -393,7 +393,7 @@ def main() -> None:
         "gradient_accumulation_steps": sft["gradient_accumulation_steps"],
         "learning_rate": sft["learning_rate"],
         "lr_scheduler_type": lr_scheduler_type,
-        "warmup_ratio": warmup_ratio,
+        "warmup_steps": warmup_steps,
         "training_examples_available": len(dataset),
         "training_examples_consumed": final_step * examples_per_update,
         "exact_one_epoch": final_step * examples_per_update == len(dataset),
