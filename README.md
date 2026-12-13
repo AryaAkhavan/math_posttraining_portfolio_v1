@@ -47,6 +47,8 @@ Cumulative project allocation is 9,028 seconds (2.5078 GPU-hours). After freezin
 
 The compatibility correction now uses pinned `SFTConfig`'s supported `warmup_steps=0` field and has a constructor test, but it has not been exercised by another GPU job. See the [v4 Markdown report](reports/Posttraining_Mathematical_Reasoning_Fixed_Compute_2026-12-13_v4.md), [v4 PDF](reports/Posttraining_Mathematical_Reasoning_Fixed_Compute_2026-12-13_v4.pdf), [complete-GRPO evidence](reports/evidence/main_grpo_complete.json), [SFT amendment](reports/evidence/sft_compute_amendment.json), and [failed-SFT evidence](reports/evidence/main_continued_sft_failed.json).
 
+One corrected retry is now authorized as the distinct `main_continued_sft_retry` phase. The original failed phase remains in comparison accounting but is absent from the future submission plan. The retry keeps the frozen 2,344-second target and writes to a new directory; no further GRPO training is permitted.
+
 ## My contribution
 
 I built and audited the end-to-end development pipeline: immutable TRAIN-only data preparation, stable prompt IDs, strict answer parsing and reward alignment, completion-only LoRA SFT with real checkpoint resumption, exact installed-TRL loss/gradient tests, production GRPO tensor and parameter audits, append-only GPU accounting, paired endpoint analysis, and one-GPU Slurm entry points. I also preserved failed attempts and corrected the masking, cache, BF16 reload, prompt-length, and padded-generation audits without changing the configured training objective.

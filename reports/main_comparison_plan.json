@@ -1,5 +1,5 @@
 {
-  "status": "stopped_after_continued_sft_setup_failure",
+  "status": "authorized_continued_sft_retry_pending_execution",
   "execution_commit": "71ec16314a3515d10802ec054a96f0144f861aa9",
   "resume_execution_commit": "00a313fcd726e2094763358ddac537dd6517242a",
   "final_resume_execution_commit": "c21d30e17f5fb2a0ce55afe6119fd3504d4c2d7f",
@@ -30,6 +30,7 @@
       "main_grpo_resume_attempt": 15,
       "main_grpo_resume_246_attempt": 20,
       "main_continued_sft": 60,
+      "main_continued_sft_retry": 60,
       "main_grpo_eval": 60,
       "main_continued_sft_eval": 60
     }
@@ -103,11 +104,19 @@
       "failure": "pinned SFTConfig rejected the unsupported warmup_ratio keyword before trainer construction",
       "automatic_retry_submitted": false
     },
+    "main_continued_sft_retry": {
+      "status": "authorized_not_submitted",
+      "ceiling_minutes": 60,
+      "target_allocation_seconds": 2344,
+      "configured_max_steps": 704,
+      "output_directory": "checkpoints/main_continued_sft_retry",
+      "source_adapter": "checkpoints/main_sft/final_adapter"
+    },
     "main_grpo_eval": {
-      "status": "not_run_stopped_after_sft_failure"
+      "status": "authorized_after_successful_retry"
     },
     "main_continued_sft_eval": {
-      "status": "not_run_stopped_after_sft_failure"
+      "status": "authorized_after_successful_retry"
     }
   },
   "next_decision": {
@@ -115,8 +124,10 @@
     "checkpoint_246_resume_completed": true,
     "final_grpo_checkpoint": "checkpoints/main_grpo_resume_246/checkpoint-256",
     "remaining_grpo_updates": 0,
-    "sequence_stopped_on_genuine_execution_failure": true,
-    "additional_gpu_work_requires_new_explicit_instruction": true,
+    "corrected_sft_retry_authorized": true,
+    "remaining_phase_static_max_gpu_seconds": 10800,
+    "project_worst_case_gpu_seconds": 19828,
+    "comparison_worst_case_gpu_seconds": 13169,
     "sft_step_ceiling_amendment": {
       "status": "frozen_before_training",
       "original_max_steps": 450,

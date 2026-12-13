@@ -48,6 +48,7 @@ def main() -> None:
             "main_grpo_resume",
             "main_grpo_resume_246",
             "main_continued_sft",
+            "main_continued_sft_retry",
             "main_grpo_eval",
             "main_continued_sft_eval",
         ],
@@ -65,10 +66,15 @@ def main() -> None:
             Path(f"checkpoints/{output_name}/final_adapter"),
             expected_updates=256,
         )
-    elif args.phase == "main_continued_sft":
+    elif args.phase in {"main_continued_sft", "main_continued_sft_retry"}:
+        output_name = (
+            "main_continued_sft_retry"
+            if args.phase == "main_continued_sft_retry"
+            else "main_continued_sft"
+        )
         validate_training(
-            Path("checkpoints/main_continued_sft/summary.json"),
-            Path("checkpoints/main_continued_sft/final_adapter"),
+            Path(f"checkpoints/{output_name}/summary.json"),
+            Path(f"checkpoints/{output_name}/final_adapter"),
             expected_updates=None,
         )
     else:

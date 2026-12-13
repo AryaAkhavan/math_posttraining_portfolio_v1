@@ -17,6 +17,6 @@ source slurm/common.sh
   --mode baseline \
   --config configs/main_comparison.json \
   --ids-file data/main_validation_ids.json \
-  --adapter checkpoints/main_continued_sft/final_adapter \
+  --adapter checkpoints/main_continued_sft_retry/final_adapter \
   --allocation-end-epoch "$MPT_SLURM_JOB_END_EPOCH" \
   --output-dir results/main_continued_sft

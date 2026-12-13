@@ -148,6 +148,52 @@ class GpuBudgetTests(unittest.TestCase):
         self.assertEqual(report["project_worst_case_gpu_seconds"], 18_859)
         self.assertEqual(report["comparison_worst_case_gpu_seconds"], 12_200)
 
+    def test_retry_admission_keeps_failed_phase_only_in_historical_cost(self):
+        ledger = {
+            "limit_gpu_seconds": 21_600,
+            "planned_max_gpu_seconds": 14_400,
+            "planned_phase_minutes": {
+                "sft_retry": 60,
+                "grpo_eval": 60,
+                "sft_eval": 60,
+            },
+            "comparison_phases": [
+                "grpo",
+                "sft_failed",
+                "sft_retry",
+                "grpo_eval",
+                "sft_eval",
+            ],
+            "records": [
+                {
+                    "phase": "historical",
+                    "job_id": "1",
+                    "state": "COMPLETED",
+                    "allocated_gpu_seconds": 6659,
+                },
+                {
+                    "phase": "grpo",
+                    "job_id": "2",
+                    "state": "COMPLETED",
+                    "allocated_gpu_seconds": 2344,
+                },
+                {
+                    "phase": "sft_failed",
+                    "job_id": "3",
+                    "state": "FAILED",
+                    "allocated_gpu_seconds": 25,
+                },
+            ],
+            "reservations": [],
+        }
+
+        report = admission_report(ledger, "sft_retry")
+
+        self.assertEqual(report["project_used_gpu_seconds"], 9028)
+        self.assertEqual(report["comparison_used_gpu_seconds"], 2369)
+        self.assertEqual(report["project_worst_case_gpu_seconds"], 19_828)
+        self.assertEqual(report["comparison_worst_case_gpu_seconds"], 13_169)
+
 
 if __name__ == "__main__":
     unittest.main()

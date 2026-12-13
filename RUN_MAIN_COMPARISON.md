@@ -1,6 +1,6 @@
 # Executing the prepared main comparison
 
-Status: **stopped after a genuine continued-SFT setup failure**. Job `8752209` restored checkpoint 246 and finished at 256 total GRPO updates. Continued-SFT job `8752246` then failed before trainer construction or any optimizer update because pinned `SFTConfig` does not accept `warmup_ratio`. Its 25-second allocation is recorded; no retry or endpoint job was submitted.
+Status: **one corrected continued-SFT retry authorized, pending frozen preflight**. The failed 25-second `main_continued_sft` allocation remains immutable historical comparison cost. The future plan now starts with distinct phase `main_continued_sft_retry`, writes to `checkpoints/main_continued_sft_retry`, and may proceed to both unchanged endpoints only after validation.
 
 ## Fixed boundary
 
@@ -12,7 +12,7 @@ Status: **stopped after a genuine continued-SFT setup failure**. Job `8752209` r
 - Every job verifies the recorded input hashes and actual single NVIDIA L40S before model work. Training jobs also verify the shared source-adapter digest before optimization.
 - Scheduler start/end timestamps define the deadline, so common setup, loading, training, saving, and cleanup share the allocation. A partial training or evaluation is marked `INCOMPLETE`, retained, and never promoted to an endpoint.
 
-The cumulative development ceiling is 360 one-GPU minutes and the comparison ceiling is 240 minutes. All three GRPO allocations used 2,344 seconds; the failed SFT setup adds 25. Total project use is 9,028/21,600 seconds and comparison use is 2,369/14,400 seconds. No reservation remains.
+The cumulative development ceiling is 360 one-GPU minutes and the comparison ceiling is 240 minutes. Current project use is 9,028/21,600 seconds and comparison use is 2,369/14,400 seconds. Reserving 60 minutes for the retry and 60 for each endpoint gives worst cases of 19,828 project seconds and 13,169 comparison seconds. No cap increase is required.
 
 ## Measured stop boundary
 
@@ -76,21 +76,21 @@ export MPT_COMPUTE_MATCH_SECONDS=$(
 )
 
 .venv/bin/python scripts/verify_execution_inputs.py \
-  --config configs/main_comparison.json --phase main_continued_sft
+  --config configs/main_comparison.json --phase main_continued_sft_retry
 .venv/bin/python scripts/gpu_budget.py admit \
-  --config configs/main_comparison.json --phase main_continued_sft
+  --config configs/main_comparison.json --phase main_continued_sft_retry
 CONTINUED_SFT_JOB_ID=$(sbatch --parsable --account="$SLURM_ACCOUNT" --partition="$SLURM_PARTITION" \
   --gres=gpu:l40s:1 \
   --export=ALL,MPT_SCRATCH_DIR="$MPT_SCRATCH_DIR",MPT_EXECUTION_MANIFEST="$MPT_EXECUTION_MANIFEST",MPT_COMPUTE_MATCH_SECONDS="$MPT_COMPUTE_MATCH_SECONDS" \
-  slurm/main_continued_sft.sbatch
+  slurm/main_continued_sft_retry.sbatch
 )
 .venv/bin/python scripts/gpu_budget.py reserve \
-  --config configs/main_comparison.json --phase main_continued_sft \
+  --config configs/main_comparison.json --phase main_continued_sft_retry \
   --job-id "$CONTINUED_SFT_JOB_ID"
 .venv/bin/python scripts/gpu_budget.py record \
-  --config configs/main_comparison.json --phase main_continued_sft \
+  --config configs/main_comparison.json --phase main_continued_sft_retry \
   --job-id "$CONTINUED_SFT_JOB_ID"
-.venv/bin/python scripts/validate_phase_output.py --phase main_continued_sft
+.venv/bin/python scripts/validate_phase_output.py --phase main_continued_sft_retry
 ```
 
 Before SFT submission, the original 450-step safety ceiling was replaced using the frozen rule `ceil(450 * actual_total_GRPO_seconds / 1500)`. With 2,344 actual GRPO seconds, this is 704 steps. The amended value is both the hard step ceiling and the horizon of the explicitly configured zero-warmup linear learning-rate schedule. This preserves the original ratio of safety steps to planned GRPO seconds while making the changed schedule visible. The decision, possible data reuse, and timing evidence are recorded in `reports/evidence/sft_compute_amendment.json`; the amendment must be committed and manifested before SFT starts.
@@ -140,4 +140,4 @@ export MAIN_CONTINUED_SFT_EVAL_SECONDS=$(
 
 If every phase completes, the primary result is `main_grpo_minus_continued_sft`: its paired percentage-point difference, wins/losses/ties, and seeded 10,000-resample fixed-question interval. Report continuation training costs separately from endpoint-evaluation costs. Do not infer the direct contrast from separate intervals, call equal update counts compute matching, or interpret a single training seed as seed-to-seed uncertainty.
 
-The genuine SFT execution failure triggered the stopping rule. Do not submit a corrected SFT retry or either endpoint without a new explicit instruction.
+The single corrected retry is now authorized. Stop without another training retry if it fails or is incomplete. If it validates, reconcile its actual allocation and run the GRPO and retry-SFT endpoint jobs sequentially. The GRPO evaluation hashes its adapter against the recorded SHA-256 before generation.
