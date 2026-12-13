@@ -69,7 +69,7 @@ The SFT smoke run starts with a fresh LoRA adapter, stops after step 5 with a fu
 
 These smoke artifacts verify implementation paths. They are not evidence that either SFT or GRPO improves mathematical reasoning.
 
-## Prepared compute-matched comparison
+## Completed compute-matched comparison
 
 `configs/main_comparison.json` is the frozen execution configuration for the continuation attempt. Data preparation freezes 256 seed-43 TRAIN prompts for GRPO and a separate seed-44 permutation of all 7,217 TRAIN rows for continued SFT. Both training entry points load `checkpoints/main_sft/final_adapter` and assert its expected digest, so neither can accidentally branch from the feasibility adapter.
 
@@ -116,11 +116,64 @@ produced nonzero LoRA gradients; five were uniform and produced zero gradients.
 Across the complete 256-group arm, the counts are 125 mixed and 131 uniform,
 with a changed adapter and unchanged frozen-base probe.
 
-The subsequent continued-SFT allocation exposed a configuration compatibility
-bug before training: Transformers 5.27/TRL 1.20 names the zero-warmup argument
+The first continued-SFT allocation exposed a configuration compatibility bug
+before training: Transformers 5.27/TRL 1.20 names the zero-warmup argument
 `warmup_steps`, not `warmup_ratio`. Manifest, data, adapter, GPU, and budget
 checks had passed, but `SFTConfig` construction raised before `SFTTrainer` or an
-optimizer existed. The 25-second failure is counted, no artifact is promoted,
-and no evaluation was submitted. The corrected code uses `warmup_steps=0` and
-constructs the exact pinned configuration in a CPU test; it has not been
-silently retried on GPU.
+optimizer existed. The 25-second failure remains an immutable ledger entry.
+
+The separately authorized retry used a new phase and output directory. Its
+preflight constructed the exact production `SFTConfig` in the pinned
+environment and verified the original shared main-SFT adapter digest. The
+retry kept learning rate `1e-4`, linear scheduling over the frozen 704-step
+horizon, `warmup_steps=0`, fixed seed-44 order, completion-only masking, batch
+size one, and 16-step gradient accumulation. The Slurm-derived 2,344-second
+compute target stopped the run after optimizer update 526, before the 704-step
+safety ceiling. Thus the trainer consumed `526 × 16 = 8,416` examples, or
+1.164 fixed-order passes. Only 4,358,144 LoRA parameters were trainable; their
+digest changed from `2f1a20...` to `e823e8...`, while the frozen base probe was
+identical. The production label audit counted 176 masked prompt tokens, 75
+supervised completion tokens, and 63 collated padding tokens.
+
+The successful SFT attempt allocated 2,293 seconds, 51 seconds (2.18%) below
+GRPO's 2,344 seconds. Counting the preserved failed attempt gives 2,318 total
+SFT seconds, 26 seconds (1.11%) below GRPO. The code reports both quantities;
+it does not move the compute target after seeing the run.
+
+## Endpoint data flow and result
+
+After both training validators passed, the jobs ran sequentially through the
+same `scripts/evaluate.py` path. The GRPO job first checked its final adapter
+against the recorded SHA-256. Each evaluator then joined the same 256 IDs to
+the frozen validation rows, constructed the same question-only chat prompt,
+used deterministic decoding with `max_new_tokens=1024`, and applied the same
+strict terminal-answer parser. The official test split remained unopened.
+
+The resulting accuracies were 242/256 for the original model, 204/256 for the
+shared SFT adapter, 210/256 for the GRPO continuation, and 211/256 for continued
+SFT. GRPO had one format failure; continued SFT had none. Neither continuation
+had a truncation or technical failure. Their mean output lengths were 82.01 and
+87.34 generated tokens, respectively, and their evaluation allocations were
+915 and 914 seconds.
+
+`scripts/analyze_endpoints.py` aligns correctness by stable example ID before
+subtracting it. For the primary GRPO-minus-continued-SFT contrast, GRPO won 16
+examples, lost 17, and tied 223, giving −0.390625 percentage points. The seeded
+10,000-resample fixed-question interval is [−4.6875, +3.90625] percentage
+points. This interval captures question sampling variation for the frozen
+models; it does not capture training-seed variation. With one seed and a
+TRAIN-derived development reserve, the proper conclusion is that this run did
+not resolve an advantage for GRPO over comparable-compute continued SFT.
+
+## Ownership boundary
+
+Our code owns immutable data selection, prompt construction, exact parsing and
+rewards, reward/ID alignment, reference advantages and DAPO loss, label and
+completion-mask audits, parameter digests, deadline guards, append-only GPU
+accounting, endpoint validation, and paired statistics. TRL owns production
+generation, response log probabilities, group-relative advantage plumbing,
+DAPO reduction, gradient accumulation, optimizer and scheduler stepping, and
+Trainer checkpoint restoration. PEFT owns LoRA injection and adapter
+serialization; Transformers owns the base model, tokenizer, causal-LM forward
+pass, and deterministic generation. The independent functions and installed
+TRL tests verify the production objective without replacing it.

@@ -1,5 +1,5 @@
 {
-  "status": "authorized_continued_sft_retry_pending_execution",
+  "status": "executed_and_complete",
   "model": {
     "id": "Qwen/Qwen2.5-Math-1.5B-Instruct",
     "license": "Apache-2.0",

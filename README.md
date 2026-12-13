@@ -2,7 +2,7 @@
 
 > What does reinforcement learning add after supervised fine-tuning, compared with additional supervised training under a comparable GPU budget?
 
-This public work-in-progress builds an inspectable answer on GSM8K with `Qwen/Qwen2.5-Math-1.5B-Instruct`. Stage 1 validates the data, evaluator, exact reward, completion-only LoRA SFT, checkpoint resumption, and TRL GRPO paths. The bounded follow-up ran the fixed main SFT branch and verified live GRPO updates. The first controlled-comparison allocation then stopped honestly at 211/256 GRPO updates; its partial checkpoint was preserved but was not evaluated or presented as an endpoint.
+This public work-in-progress builds an inspectable answer on GSM8K with `Qwen/Qwen2.5-Math-1.5B-Instruct`. Stage 1 validates the data, evaluator, exact reward, completion-only LoRA SFT, checkpoint resumption, and TRL GRPO paths. The bounded follow-up ran the fixed main SFT branch and verified live GRPO updates. The controlled comparison is now complete: both continuation arms start from the same saved main-SFT adapter, use comparable measured one-L40S time, and are evaluated on the same frozen 256-example development reserve.
 
 The code keeps the important tensors and equations visible in a CS336-style reference implementation while using TRL and PEFT for production training. [WALKTHROUGH.md](WALKTHROUGH.md) follows data, rewards, advantages, gradients, and updated parameters through the real code. [STAGE1_REPORT.md](STAGE1_REPORT.md) and [MAIN_RUN_PLAN.md](MAIN_RUN_PLAN.md) separate measured results from future plans.
 
@@ -37,17 +37,22 @@ See [FOLLOWUP_REPORT.md](FOLLOWUP_REPORT.md) and [reports/followup_results.json]
 
 ![Validation accuracy at completed checkpoints](reports/figures/accuracy_vs_gpu.svg)
 
-## Controlled-comparison attempt
+## Controlled-comparison result
 
-The GRPO arm required three preserved allocations. Job `8728865` reached 211/256 updates, job `8751349` faithfully resumed to 246, and job `8752209` restored the complete checkpoint state and finished at 256 total updates. The final recovery preflight validated both earlier reward/tensor histories, optimizer, scheduler, Trainer, RNG, fixed data position, and adapter-digest continuity before the last ten updates ran.
+The GRPO arm required three preserved allocations. Job `8728865` reached 211/256 updates, job `8751349` faithfully resumed to 246, and job `8752209` restored the complete checkpoint state and finished at 256 total updates. The final recovery preflight validated both earlier reward/tensor histories, optimizer, scheduler, Trainer, RNG, fixed data position, and adapter-digest continuity before the last ten updates ran. Across the complete arm, 125 mixed groups produced nonzero LoRA gradients and 131 uniform groups produced zero gradients.
 
-The complete GRPO arm contains 125 mixed, 114 all-correct, and 17 all-incorrect groups. Exactly 125 updates had nonzero LoRA gradients and 131 uniform groups had zero gradients; the adapter changed while the frozen base did not. These remain optimization measurements because no GRPO endpoint evaluation ran.
+The first continued-SFT allocation, job `8752246`, failed before trainer construction because pinned `SFTConfig` rejected `warmup_ratio`; its 25 seconds remain counted. The distinct corrected retry, job `8755041`, used the supported `warmup_steps=0`, verified the original shared-adapter digest, and completed 526 updates (8,416 examples) before its frozen wall-clock guard. It allocated 2,293 seconds versus 2,344 seconds for GRPO, a −51-second (−2.18%) successful-attempt mismatch. Counting the failed 25 seconds, SFT cost 2,318 seconds, a −26-second (−1.11%) total mismatch. The 704-step schedule horizon remained a ceiling, not a target.
 
-Cumulative project allocation is 9,028 seconds (2.5078 GPU-hours). After freezing the 2,344-second compute target and explicit 704-step linear schedule, continued-SFT job `8752246` failed before trainer construction: pinned `SFTConfig` rejected the unsupported `warmup_ratio` keyword. No optimizer step or SFT artifact exists. The allocation was recorded and the sequence stopped without a retry or either endpoint evaluation, so the direct comparison remains unavailable.
+| Endpoint | Correct | Format-valid | Mean output tokens | Evaluation allocation |
+|---|---:|---:|---:|---:|
+| Original model | 242/256 (94.53%) | 254/256 | 313.88 | 1,959 s |
+| Shared main SFT | 204/256 (79.69%) | 256/256 | 82.52 | 848 s |
+| Main SFT → GRPO | 210/256 (82.03%) | 255/256 | 82.01 | 915 s |
+| Main SFT → continued SFT | 211/256 (82.42%) | 256/256 | 87.34 | 914 s |
 
-The compatibility correction now uses pinned `SFTConfig`'s supported `warmup_steps=0` field and has a constructor test, but it has not been exercised by another GPU job. See the [v4 Markdown report](reports/Posttraining_Mathematical_Reasoning_Fixed_Compute_2026-12-13_v4.md), [v4 PDF](reports/Posttraining_Mathematical_Reasoning_Fixed_Compute_2026-12-13_v4.pdf), [complete-GRPO evidence](reports/evidence/main_grpo_complete.json), [SFT amendment](reports/evidence/sft_compute_amendment.json), and [failed-SFT evidence](reports/evidence/main_continued_sft_failed.json).
+The prespecified direct estimate, GRPO minus continued SFT, is **−0.39 percentage points**: 16 paired wins, 17 losses, and 223 ties. The seeded 10,000-resample fixed-question 95% bootstrap interval is **[−4.69, +3.91] points**. GRPO was +2.34 points over shared SFT (9 wins, 3 losses), while continued SFT was +2.73 points (20 wins, 13 losses); both remained far below the untouched model. All four endpoints had zero truncations and zero technical failures. This one-seed development result does not establish equivalence or a general advantage for either algorithm.
 
-One corrected retry is now authorized as the distinct `main_continued_sft_retry` phase. The original failed phase remains in comparison accounting but is absent from the future submission plan. The retry keeps the frozen 2,344-second target and writes to a new directory; no further GRPO training is permitted.
+Cumulative allocation is 13,150 seconds (3.6528 GPU-hours), including every failed job. Comparison phases used 6,491 seconds against the 14,400-second cap. See the [v5 Markdown report](reports/Posttraining_Mathematical_Reasoning_Fixed_Compute_2026-12-13_v5.md), [v5 PDF](reports/Posttraining_Mathematical_Reasoning_Fixed_Compute_2026-12-13_v5.pdf), [paired evidence](reports/evidence/paired_endpoints.json), and [concise completion evidence](reports/evidence/main_comparison_complete.json).
 
 ## My contribution
 

@@ -1,0 +1,148 @@
+{
+  "status": "complete_one_seed_development_comparison",
+  "scope": "same-source-adapter GRPO versus comparable-compute continued SFT on a fixed TRAIN-derived validation reserve",
+  "execution_commit": "26fd941606cbe9124dac903974e57e94dbf70a0e",
+  "protocol": {
+    "validation_examples": 256,
+    "validation_ids_sha256": "e5ca7f914c6727a011cffe57ae433a79dc933aeaf3dc48fdb17fb4ff85b70359",
+    "deterministic_decoding": true,
+    "max_new_tokens": 1024,
+    "official_test_split_opened": false,
+    "training_seed_scope": 1,
+    "bootstrap_seed": 20261220,
+    "bootstrap_samples": 10000
+  },
+  "shared_source_adapter": {
+    "path": "checkpoints/main_sft/final_adapter",
+    "sha256": "2f1a20b3eb7227434a1893a17208469457c09d0abcaabe043f98fd8ec2b17c8e"
+  },
+  "training": {
+    "grpo": {
+      "jobs": ["8728865", "8751349", "8752209"],
+      "allocation_states": ["FAILED", "FAILED", "COMPLETED"],
+      "allocated_gpu_seconds": 2344,
+      "optimizer_updates": 256,
+      "prompt_groups": 256,
+      "completions": 1024,
+      "mixed_groups": 125,
+      "all_correct_groups": 114,
+      "all_incorrect_groups": 17,
+      "nonzero_gradient_updates": 125,
+      "zero_gradient_updates": 131,
+      "final_adapter_sha256": "1bc0d8d75a2c6b21e2fbb8fbd01ed3805ef7b7c033dd7ac266032d9c3681c17c"
+    },
+    "continued_sft": {
+      "failed_job": "8752246",
+      "failed_job_state": "FAILED",
+      "failed_job_gpu_seconds": 25,
+      "successful_job": "8755041",
+      "successful_job_state": "COMPLETED",
+      "successful_job_gpu_seconds": 2293,
+      "total_gpu_seconds_including_failure": 2318,
+      "compute_target_gpu_seconds": 2344,
+      "successful_minus_target_gpu_seconds": -51,
+      "successful_relative_mismatch": -0.021757679180887373,
+      "total_minus_target_gpu_seconds": -26,
+      "total_relative_mismatch": -0.011092150170648464,
+      "optimizer_updates": 526,
+      "examples_consumed": 8416,
+      "fixed_order_epochs": 1.1640570874324512,
+      "configured_step_ceiling": 704,
+      "training_elapsed_seconds": 2216.346100642986,
+      "trainable_parameters": 4358144,
+      "peak_allocated_gpu_bytes": 3300948992,
+      "peak_reserved_gpu_bytes": 3512729600,
+      "source_adapter_sha256": "2f1a20b3eb7227434a1893a17208469457c09d0abcaabe043f98fd8ec2b17c8e",
+      "final_adapter_sha256": "e823e86c944eb4f34df657b41314f7ab2e10dc45ca67f8f1e9e6ddd1221b3f6b",
+      "frozen_base_probe_unchanged": true
+    }
+  },
+  "endpoints": {
+    "original": {
+      "correct": 242,
+      "accuracy": 0.9453125,
+      "format_failures": 2,
+      "truncated": 0,
+      "technical_failures": 0,
+      "mean_generated_tokens": 313.875,
+      "allocated_gpu_seconds": 1959
+    },
+    "main_sft": {
+      "correct": 204,
+      "accuracy": 0.796875,
+      "format_failures": 0,
+      "truncated": 0,
+      "technical_failures": 0,
+      "mean_generated_tokens": 82.515625,
+      "allocated_gpu_seconds": 848
+    },
+    "main_grpo": {
+      "job": "8755478",
+      "correct": 210,
+      "accuracy": 0.8203125,
+      "format_failures": 1,
+      "truncated": 0,
+      "technical_failures": 0,
+      "generated_tokens": 20994,
+      "mean_generated_tokens": 82.0078125,
+      "median_generated_tokens": 77.5,
+      "generation_elapsed_seconds": 850.0803303704597,
+      "allocated_gpu_seconds": 915
+    },
+    "continued_sft": {
+      "job": "8755819",
+      "correct": 211,
+      "accuracy": 0.82421875,
+      "format_failures": 0,
+      "truncated": 0,
+      "technical_failures": 0,
+      "generated_tokens": 22358,
+      "mean_generated_tokens": 87.3359375,
+      "median_generated_tokens": 80.5,
+      "generation_elapsed_seconds": 849.0835758191533,
+      "allocated_gpu_seconds": 914
+    }
+  },
+  "paired_comparisons": {
+    "main_grpo_minus_continued_sft": {
+      "difference_percentage_points": -0.390625,
+      "wins": 16,
+      "losses": 17,
+      "ties": 223,
+      "fixed_question_bootstrap_95_interval_percentage_points": [-4.6875, 3.90625]
+    },
+    "main_grpo_minus_main_sft": {
+      "difference_percentage_points": 2.34375,
+      "wins": 9,
+      "losses": 3,
+      "ties": 244,
+      "fixed_question_bootstrap_95_interval_percentage_points": [-0.390625, 5.078125]
+    },
+    "continued_sft_minus_main_sft": {
+      "difference_percentage_points": 2.734375,
+      "wins": 20,
+      "losses": 13,
+      "ties": 223,
+      "fixed_question_bootstrap_95_interval_percentage_points": [-1.5625, 7.03125]
+    },
+    "main_sft_minus_original": {
+      "difference_percentage_points": -14.84375,
+      "wins": 5,
+      "losses": 43,
+      "ties": 208,
+      "fixed_question_bootstrap_95_interval_percentage_points": [-19.921875, -9.765625]
+    }
+  },
+  "gpu_budget": {
+    "cumulative_development_gpu_seconds": 13150,
+    "cumulative_development_gpu_hours": 3.6527777777777777,
+    "development_cap_gpu_seconds": 21600,
+    "development_remaining_gpu_seconds": 8450,
+    "comparison_gpu_seconds": 6491,
+    "comparison_cap_gpu_seconds": 14400,
+    "comparison_remaining_gpu_seconds": 7909,
+    "failed_allocations_included": true,
+    "outstanding_reservations": 0
+  },
+  "conclusion": "In this one-seed development comparison, GRPO did not resolve an accuracy advantage over comparable-compute continued SFT; the direct interval includes effects in both directions. Both continuations recovered only a small part of the shared SFT regression and remained below the original model."
+}

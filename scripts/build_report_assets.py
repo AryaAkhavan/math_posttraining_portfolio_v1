@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import math
 from pathlib import Path
 
 from math_posttraining.io import read_json, write_json
@@ -31,8 +32,12 @@ def build_accuracy_svg(rows: list[dict[str, object]]) -> str:
     left, right, top, bottom = 78, 28, 55, 62
     plot_width = width - left - right
     plot_height = height - top - bottom
-    minimum_x, maximum_x = 1.0, 1.6
-    minimum_y, maximum_y = 70.0, 100.0
+    gpu_hours = [float(row["cumulative_gpu_hours"]) for row in rows]
+    accuracies = [float(row["accuracy_percent"]) for row in rows]
+    minimum_x = max(0.0, min(gpu_hours) - 0.25)
+    maximum_x = max(gpu_hours) + 0.25
+    minimum_y = 5.0 * math.floor((min(accuracies) - 5.0) / 5.0)
+    maximum_y = 100.0
 
     def x_position(value: float) -> float:
         return left + (value - minimum_x) / (maximum_x - minimum_x) * plot_width
@@ -47,21 +52,30 @@ def build_accuracy_svg(rows: list[dict[str, object]]) -> str:
             f'<line x1="{left}" y1="{height-bottom}" x2="{width-right}" y2="{height-bottom}" stroke="#222"/>',
         ]
     )
-    for tick in [70, 75, 80, 85, 90, 95, 100]:
+    for tick in range(int(minimum_y), int(maximum_y) + 1, 5):
         y = y_position(float(tick))
         lines.append(f'<line x1="{left}" y1="{y:.1f}" x2="{width-right}" y2="{y:.1f}" stroke="#e5e7eb"/>')
         lines.append(f'<text x="{left-10}" y="{y+5:.1f}" text-anchor="end" font-family="sans-serif" font-size="12">{tick}%</text>')
-    for tick in [1.0, 1.2, 1.4, 1.6]:
+    x_ticks = [minimum_x + index * (maximum_x - minimum_x) / 4 for index in range(5)]
+    for tick in x_ticks:
         x = x_position(tick)
         lines.append(f'<text x="{x:.1f}" y="{height-bottom+24}" text-anchor="middle" font-family="sans-serif" font-size="12">{tick:.1f}</text>')
     lines.append(f'<text x="{width/2}" y="{height-14}" text-anchor="middle" font-family="sans-serif" font-size="13">Cumulative allocated GPU-hours</text>')
     lines.append(f'<text transform="translate(18 {height/2}) rotate(-90)" text-anchor="middle" font-family="sans-serif" font-size="13">Exact-answer accuracy</text>')
-    colors = ["#2563eb", "#dc2626"]
-    for row, color in zip(rows, colors, strict=True):
+    colors = ["#2563eb", "#dc2626", "#7c3aed", "#059669"]
+    for index, (row, color) in enumerate(zip(rows, colors, strict=True)):
         x = x_position(float(row["cumulative_gpu_hours"]))
         y = y_position(float(row["accuracy_percent"]))
+        label_x = x + 10
+        label_y = y - 10
+        label_anchor = "start"
+        if index >= 2:
+            label_x = x - 10
+            label_anchor = "end"
+        if index == 3:
+            label_y = y + 22
         lines.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="7" fill="{color}"/>')
-        lines.append(f'<text x="{x+10:.1f}" y="{y-10:.1f}" font-family="sans-serif" font-size="13" fill="{color}">{row["checkpoint"]}: {float(row["accuracy_percent"]):.2f}%</text>')
+        lines.append(f'<text x="{label_x:.1f}" y="{label_y:.1f}" text-anchor="{label_anchor}" font-family="sans-serif" font-size="13" fill="{color}">{row["checkpoint"]}: {float(row["accuracy_percent"]):.2f}%</text>')
     lines.append('<text x="738" y="410" text-anchor="end" font-family="sans-serif" font-size="11" fill="#555">Only completed endpoint evaluations are shown.</text>')
     lines.append("</svg>")
     return "\n".join(lines) + "\n"
@@ -135,6 +149,18 @@ def main() -> None:
             "cumulative_gpu_seconds": results["endpoint_evaluation"]["main_sft"]["cumulative_gpu_seconds_at_endpoint"],
             "cumulative_gpu_hours": results["endpoint_evaluation"]["main_sft"]["cumulative_gpu_seconds_at_endpoint"] / 3600,
             "accuracy_percent": 100 * results["endpoint_evaluation"]["main_sft"]["correctness_rate"],
+        },
+        {
+            "checkpoint": "SFT to GRPO",
+            "cumulative_gpu_seconds": results["endpoint_evaluation"]["main_grpo"]["cumulative_gpu_seconds_at_endpoint"],
+            "cumulative_gpu_hours": results["endpoint_evaluation"]["main_grpo"]["cumulative_gpu_seconds_at_endpoint"] / 3600,
+            "accuracy_percent": 100 * results["endpoint_evaluation"]["main_grpo"]["correctness_rate"],
+        },
+        {
+            "checkpoint": "Continued SFT",
+            "cumulative_gpu_seconds": results["endpoint_evaluation"]["continued_sft"]["cumulative_gpu_seconds_at_endpoint"],
+            "cumulative_gpu_hours": results["endpoint_evaluation"]["continued_sft"]["cumulative_gpu_seconds_at_endpoint"] / 3600,
+            "accuracy_percent": 100 * results["endpoint_evaluation"]["continued_sft"]["correctness_rate"],
         },
     ]
     reward_rows = [

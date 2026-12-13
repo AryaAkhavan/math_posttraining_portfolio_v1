@@ -1,0 +1,200 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\title{Post-training Mathematical Reasoning\\Under a Fixed Compute Budget}
+\author{Technical report v5}
+\date{13 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This one-seed development study asks: after shared supervised fine-tuning, what
+does GRPO add relative to additional supervised training under comparable
+measured GPU time? GRPO used 2,344 one-L40S seconds; successful continued SFT
+used 2,293 seconds, or 2,318 after its preserved 25-second setup failure. On
+the same 256 fixed TRAIN-derived validation questions, GRPO scored 210
+(82.03\%) and continued SFT scored 211 (82.42\%). The direct difference was
+$-0.390625$ percentage points: 16 paired wins, 17 losses, and 223 ties. A
+seeded 10,000-resample fixed-question 95\% bootstrap interval was
+$[-4.6875,+3.90625]$ points. This run did not resolve an advantage for GRPO.
+Both continuations modestly recovered from shared SFT's 204/256 score but
+remained below the original model's 242/256. The official test split remained
+unopened.
+\end{abstract}
+
+\section{Question and evidence boundary}
+
+Both arms start from one saved \texttt{Qwen2.5-Math-1.5B-Instruct} LoRA
+adapter. Source checkpoint, stable IDs, prompt, parser, reward, deterministic
+decoder, and 1,024-token endpoint cap were fixed before continuation results.
+Only rank-16 attention-projection LoRA matrices are trainable; the base model
+is frozen. The 256-example reserve comes from GSM8K TRAIN and is development
+evidence, not a final benchmark.
+
+Correctness requires one unambiguous terminal numeric answer. Format failures
+remain incorrect. Missing, duplicate, technically failed, or incomplete
+records invalidate an endpoint. The paired interval resamples the 256 fixed
+questions and does not estimate variation across training seeds.
+
+\section{Training implementations}
+
+\subsection{Shared SFT checkpoint}
+
+Main SFT consumed 2,048 fixed examples in one epoch and 128 optimizer updates.
+It changed the LoRA adapter and not the frozen base probe. Its endpoint was
+unexpectedly worse and shorter than the original: 204/256 correct and 82.52
+mean generated tokens, versus 242/256 and 313.88 tokens. This comparison asks
+which continuation better recovers from that particular regressed policy.
+
+\subsection{GRPO}
+
+TRL generated four completions for each of 256 fixed TRAIN-only prompts.
+Binary exact-answer rewards were standardized within group with sample
+standard deviation and epsilon $10^{-4}$. With \texttt{beta=0}, one policy
+iteration, and DAPO token normalization, uniform groups have zero advantages;
+mixed groups pass gradients through response log probabilities to LoRA
+weights. Independent PyTorch tests match installed TRL 1.20 losses and
+gradients for unequal lengths, padding, zero-variance groups, and accumulation.
+
+The arm used three preserved allocations. Jobs \texttt{8728865} and
+\texttt{8751349} stopped safely at updates 211 and 246. Job
+\texttt{8752209} restored adapter, optimizer, scheduler, Trainer, RNG, and data
+position and finished at 256. Recursive preflight validated both historical
+reward/tensor segments and adapter-digest continuity. Among 256 groups, 125
+were mixed, 114 all-correct, and 17 all-incorrect. Exactly 125 updates had
+nonzero LoRA gradients and 131 had zero gradients. Total allocation was 2,344
+seconds.
+
+\subsection{Continued SFT}
+
+The original shared-adapter digest was verified before optimization. Frozen
+settings were learning rate $10^{-4}$, linear scheduling, zero warmup, seed-44
+order, completion-only labels, batch size one, and accumulation 16. The
+704-step schedule horizon was a safety ceiling; wall-clock matching was the
+target.
+
+Job \texttt{8752246} failed before trainer construction because pinned
+Transformers 5.27/TRL 1.20 accepts \texttt{warmup\_steps}, not
+\texttt{warmup\_ratio}. Its 25 seconds and zero updates remain counted. The
+distinct corrected job \texttt{8755041} passed an exact pinned-constructor
+test and stopped at update 526 after 8,416 examples, or 1.164 fixed-order
+passes. Training took 2,216.35 seconds inside a 2,293-second allocation. Peak
+allocated/reserved memory was 3.30/3.51 GB. All 4,358,144 trainable LoRA
+parameters changed while the base probe did not.
+
+The successful attempt was 51 seconds (2.18\%) below GRPO. Including the
+failure, SFT used 2,318 seconds, 26 seconds (1.11\%) below GRPO. The frozen
+2,344-second target was not moved after observing these differences.
+
+\section{Endpoint results}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Model & Correct & Format fail. & Trunc. & Mean tokens & Eval s \\
+\midrule
+Original & 242/256 & 2 & 0 & 313.88 & 1,959 \\
+Shared main SFT & 204/256 & 0 & 0 & 82.52 & 848 \\
+Main SFT $\rightarrow$ GRPO & 210/256 & 1 & 0 & 82.01 & 915 \\
+Main SFT $\rightarrow$ continued SFT & 211/256 & 0 & 0 & 87.34 & 914 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All endpoints had zero technical failures. GRPO generated 20,994 tokens in
+850.08 seconds; continued SFT generated 22,358 in 849.08 seconds.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lrrrrl}
+\toprule
+Contrast & Points & Wins & Losses & Ties & Fixed-question 95\% interval \\
+\midrule
+GRPO $-$ continued SFT & $-0.3906$ & 16 & 17 & 223 & $[-4.6875,+3.9063]$ \\
+GRPO $-$ shared SFT & $+2.3438$ & 9 & 3 & 244 & $[-0.3906,+5.0781]$ \\
+Continued SFT $-$ shared SFT & $+2.7344$ & 20 & 13 & 223 & $[-1.5625,+7.0313]$ \\
+Shared SFT $-$ original & $-14.8438$ & 5 & 43 & 208 & $[-19.9219,-9.7656]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The primary interval includes effects in both directions. With one seed it
+cannot support equivalence, non-inferiority, or a general algorithm ranking.
+Both continuation intervals versus shared SFT include zero. The clearest
+measured effect is the earlier main-SFT regression relative to the original.
+
+\section{Resource accounting}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Boundary & Used & Authorized & Remaining \\
+\midrule
+Cumulative development & 13,150 s (3.6528 h) & 21,600 s & 8,450 s \\
+Controlled comparison & 6,491 s (1.8031 h) & 14,400 s & 7,909 s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Comparison cost is 2,344 seconds for GRPO training, 25 for failed SFT setup,
+2,293 for successful SFT, 915 for GRPO evaluation, and 914 for continued-SFT
+evaluation. Every failure is retained; no reservation remains. Unrelated jobs
+were untouched.
+
+\section{Implementation lessons}
+
+The project preserved failures as engineering evidence:
+\begin{enumerate}
+\item TRL consumes its temporary completion mask into labels; audits therefore
+inspect the actual \texttt{-100} production mask.
+\item Triton and extension caches were routed from a full home quota to scratch.
+\item BF16 reload checks use a dtype-consistent path.
+\item EOS-aware response spans exclude right-padding from output lengths.
+\item Deadline guards preserve resumable Trainer state, and multi-resume
+validation proves both historical segments rather than trusting only a
+concatenated file.
+\item The SFT compatibility correction from \texttt{warmup\_ratio} to
+\texttt{warmup\_steps=0} was tested in the exact pinned environment before the
+single authorized retry.
+\end{enumerate}
+These fixes did not change the GRPO objective, reward, endpoint protocol, or
+frozen scientific inputs.
+
+\section{Conclusion and next decision}
+
+This run did not resolve an exact-answer advantage for GRPO over
+comparable-compute continued SFT. The point estimate slightly favored
+continued SFT, while the direct fixed-question interval contains meaningful
+effects in either direction. Both continuations recovered roughly 2--3 points
+from shared SFT and remained about 12 points below the original model.
+
+The next step should not be an automatic larger run. First inspect why shared
+SFT caused a 14.84-point development regression and strong shortening. If the
+frozen question is retained, repeat only the two continuation arms with
+additional prespecified seeds and analyze seed-level variation. Keep the
+official test split sealed until a checkpoint-selection rule and seed plan are
+fixed.
+
+\begin{thebibliography}{9}
+\bibitem{deepseekmath} Z. Shao et al. \emph{DeepSeekMath}. arXiv:2402.03300, 2024. \url{https://arxiv.org/abs/2402.03300}
+\bibitem{dapo} Q. Yu et al. \emph{DAPO}. arXiv:2503.14476, 2025. \url{https://arxiv.org/abs/2503.14476}
+\bibitem{gsm8k} OpenAI. \emph{GSM8K dataset card}. \url{https://huggingface.co/datasets/openai/gsm8k}
+\end{thebibliography}
+
+\end{document}

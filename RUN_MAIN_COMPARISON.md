@@ -1,6 +1,6 @@
 # Executing the prepared main comparison
 
-Status: **one corrected continued-SFT retry authorized, pending frozen preflight**. The failed 25-second `main_continued_sft` allocation remains immutable historical comparison cost. The future plan now starts with distinct phase `main_continued_sft_retry`, writes to `checkpoints/main_continued_sft_retry`, and may proceed to both unchanged endpoints only after validation.
+Status: **complete**. The distinct corrected `main_continued_sft_retry` phase completed and validated, followed sequentially by both unchanged endpoints and the prespecified paired analysis. The failed 25-second `main_continued_sft` allocation remains immutable comparison cost.
 
 ## Fixed boundary
 
@@ -12,7 +12,7 @@ Status: **one corrected continued-SFT retry authorized, pending frozen preflight
 - Every job verifies the recorded input hashes and actual single NVIDIA L40S before model work. Training jobs also verify the shared source-adapter digest before optimization.
 - Scheduler start/end timestamps define the deadline, so common setup, loading, training, saving, and cleanup share the allocation. A partial training or evaluation is marked `INCOMPLETE`, retained, and never promoted to an endpoint.
 
-The cumulative development ceiling is 360 one-GPU minutes and the comparison ceiling is 240 minutes. Current project use is 9,028/21,600 seconds and comparison use is 2,369/14,400 seconds. Reserving 60 minutes for the retry and 60 for each endpoint gives worst cases of 19,828 project seconds and 13,169 comparison seconds. No cap increase is required.
+The cumulative development ceiling is 21,600 one-GPU seconds and the comparison ceiling is 14,400 seconds. Final project use is 13,150 seconds and final comparison use is 6,491 seconds, including every failed allocation. No reservation remains.
 
 ## Measured stop boundary
 
@@ -23,7 +23,7 @@ The cumulative development ceiling is 360 one-GPU minutes and the comparison cei
 - Gate: `scripts/validate_phase_output.py --phase main_grpo` exits 1 with `training artifact is not complete: INCOMPLETE`.
 - Blocked phases: continued SFT, GRPO endpoint evaluation, and continued-SFT endpoint evaluation were not submitted.
 
-Checkpoint-211 resume job `8751349` waited 20 seconds and allocated 813 one-L40S seconds. It began with the exact expected adapter digest and global step, restored optimizer/scheduler/RNG state, and processed fixed call indices 211–245. Its guard saved complete recovery state at checkpoint 246, wrote an incomplete adapter, and exited nonzero. The validator rejected it. The direct primary contrast remains unavailable; the original 242/256 and main-SFT 204/256 results remain immutable.
+Checkpoint-211 resume job `8751349` waited 20 seconds and allocated 813 one-L40S seconds. It began with the exact expected adapter digest and global step, restored optimizer/scheduler/RNG state, and processed fixed call indices 211–245. Its guard saved complete recovery state at checkpoint 246, wrote an incomplete adapter, and exited nonzero. The validator rejected it. At that recovery boundary the direct contrast was still unavailable; the later authorized phases below completed it without changing the original 242/256 or main-SFT 204/256 records.
 
 ## Authorized resume preflight
 
@@ -140,4 +140,8 @@ export MAIN_CONTINUED_SFT_EVAL_SECONDS=$(
 
 If every phase completes, the primary result is `main_grpo_minus_continued_sft`: its paired percentage-point difference, wins/losses/ties, and seeded 10,000-resample fixed-question interval. Report continuation training costs separately from endpoint-evaluation costs. Do not infer the direct contrast from separate intervals, call equal update counts compute matching, or interpret a single training seed as seed-to-seed uncertainty.
 
-The single corrected retry is now authorized. Stop without another training retry if it fails or is incomplete. If it validates, reconcile its actual allocation and run the GRPO and retry-SFT endpoint jobs sequentially. The GRPO evaluation hashes its adapter against the recorded SHA-256 before generation.
+## Completed outcome
+
+Corrected continued-SFT job `8755041` verified the original shared adapter and completed 526 optimizer updates in 2,293 allocated seconds. It consumed 8,416 fixed-order examples, changed the LoRA adapter, and preserved the frozen base probe. The successful attempt was 51 seconds below the frozen 2,344-second GRPO target; including failed job `8752246`, total SFT cost was 2,318 seconds, 26 seconds below GRPO.
+
+GRPO endpoint job `8755478` verified the final adapter SHA-256 and scored 210/256. Continued-SFT endpoint job `8755819` scored 211/256. Both used the same validation IDs, deterministic decoder, parser, and 1,024-token cap; neither truncated or failed technically. The primary GRPO-minus-continued-SFT result is −0.390625 percentage points, with 16 wins, 17 losses, 223 ties, and a seeded fixed-question 95% bootstrap interval of [−4.6875, +3.90625] points. This is a one-seed development result, not a general algorithm ranking.

@@ -1,6 +1,6 @@
 {
-  "status": "complete_with_grpo_training_arm_and_stopped_sft_setup_failure",
-  "scope": "bounded development diagnostic plus a complete GRPO training arm; continued SFT failed before trainer construction and no new endpoint was evaluated",
+  "status": "complete_through_one_seed_controlled_comparison",
+  "scope": "bounded development diagnostics, main SFT, complete GRPO and continued-SFT continuations, and paired development endpoint analysis",
   "endpoint_evaluation": {
     "fixed_validation_examples": 256,
     "original": {
@@ -11,8 +11,8 @@
       "truncated": 0,
       "technical_failures": 0,
       "generated_tokens": 80352,
-      "generation_seconds": 1901.7046414841898,
-      "peak_allocated_gpu_bytes": 3126126080
+      "mean_generated_tokens": 313.875,
+      "allocation_seconds": 1959
     },
     "main_sft": {
       "cumulative_gpu_seconds_at_endpoint": 5334,
@@ -22,10 +22,31 @@
       "truncated": 0,
       "technical_failures": 0,
       "generated_tokens": 21124,
-      "generation_seconds": 788.4174746293575,
-      "peak_allocated_gpu_bytes": 3137834496
+      "mean_generated_tokens": 82.515625,
+      "allocation_seconds": 848
     },
-    "correctness_change_percentage_points": -14.84375
+    "main_grpo": {
+      "cumulative_gpu_seconds_at_endpoint": 12236,
+      "correct": 210,
+      "correctness_rate": 0.8203125,
+      "format_valid": 255,
+      "truncated": 0,
+      "technical_failures": 0,
+      "generated_tokens": 20994,
+      "mean_generated_tokens": 82.0078125,
+      "allocation_seconds": 915
+    },
+    "continued_sft": {
+      "cumulative_gpu_seconds_at_endpoint": 13150,
+      "correct": 211,
+      "correctness_rate": 0.82421875,
+      "format_valid": 256,
+      "truncated": 0,
+      "technical_failures": 0,
+      "generated_tokens": 22358,
+      "mean_generated_tokens": 87.3359375,
+      "allocation_seconds": 914
+    }
   },
   "main_sft_training": {
     "fixed_examples": 2048,
@@ -36,12 +57,10 @@
     "trainable_adapter_parameters": 4358144,
     "adapter_changed": true,
     "frozen_base_probe_unchanged": true,
-    "fresh_reload_digest_exact": true,
-    "peak_allocated_gpu_bytes": 3298975232
+    "allocation_seconds": 572
   },
   "main_sft_validation_schedule": {
     "fixed_subset_examples": 64,
-    "fixed_subset_ids_sha256": "f6463135af73c7f24ff614c642adb9b63ba6e236de5beda55b481e997c647286",
     "evaluations": [
       {
         "optimizer_update": 0,
@@ -49,8 +68,7 @@
         "correctness_rate": 0.9375,
         "format_valid": 63,
         "truncated": 0,
-        "technical_failures": 0,
-        "source": "64-row subset of the completed original 256-row endpoint"
+        "technical_failures": 0
       },
       {
         "optimizer_update": 32,
@@ -59,10 +77,7 @@
         "format_valid": 63,
         "truncated": 1,
         "technical_failures": 0,
-        "generated_tokens": 6649,
-        "generation_seconds": 257.5222678896971,
-        "allocation_seconds": 315,
-        "peak_allocated_gpu_bytes": 3150586880
+        "allocation_seconds": 315
       },
       {
         "optimizer_update": 64,
@@ -71,10 +86,7 @@
         "format_valid": 64,
         "truncated": 0,
         "technical_failures": 0,
-        "generated_tokens": 5323,
-        "generation_seconds": 197.87028300622478,
-        "allocation_seconds": 255,
-        "peak_allocated_gpu_bytes": 3135360512
+        "allocation_seconds": 255
       },
       {
         "optimizer_update": 96,
@@ -83,10 +95,7 @@
         "format_valid": 64,
         "truncated": 0,
         "technical_failures": 0,
-        "generated_tokens": 5160,
-        "generation_seconds": 198.08283247845247,
-        "allocation_seconds": 225,
-        "peak_allocated_gpu_bytes": 3135360512
+        "allocation_seconds": 225
       },
       {
         "optimizer_update": 128,
@@ -94,11 +103,9 @@
         "correctness_rate": 0.828125,
         "format_valid": 64,
         "truncated": 0,
-        "technical_failures": 0,
-        "source": "64-row subset of the completed main-SFT 256-row endpoint"
+        "technical_failures": 0
       }
-    ],
-    "intermediate_evaluation_allocation_seconds": 795
+    ]
   },
   "post_sft_signal": {
     "train_only_prompt_groups": 64,
@@ -106,12 +113,10 @@
     "mixed_groups": 22,
     "all_correct_groups": 36,
     "all_incorrect_groups": 6,
-    "correct_completions": 195,
-    "format_valid_completions": 253,
+    "format_failures": 3,
     "truncated_completions": 1,
     "technical_failures": 0,
-    "generation_seconds": 308.11010189540684,
-    "peak_allocated_gpu_bytes": 3291640832
+    "allocation_seconds": 332
   },
   "fixed_grpo_live_update_check": {
     "prompt_groups": 32,
@@ -121,113 +126,65 @@
     "all_incorrect_groups": 0,
     "nonzero_gradient_updates": 19,
     "zero_gradient_updates": 13,
-    "nonzero_gradient_l2_min": 0.2598444509257688,
-    "nonzero_gradient_l2_max": 0.5936701567588809,
-    "active_completion_tokens": 10154,
     "adapter_changed": true,
     "frozen_base_probe_unchanged": true,
-    "training_seconds": 174.21598219498992,
-    "peak_allocated_gpu_bytes": 3507147776
+    "allocation_seconds": 198
   },
-  "authorized_comparison_attempt": {
-    "status": "stopped_after_continued_sft_setup_failure",
-    "execution_commit": "71ec16314a3515d10802ec054a96f0144f861aa9",
-    "resume_execution_commit": "00a313fcd726e2094763358ddac537dd6517242a",
-    "final_resume_execution_commit": "c21d30e17f5fb2a0ce55afe6119fd3504d4c2d7f",
-    "continued_sft_execution_commit": "3a76ed3fab0791fee090c48e37f707a768aea7c2",
+  "controlled_comparison": {
+    "execution_commit": "26fd941606cbe9124dac903974e57e94dbf70a0e",
     "main_grpo": {
-      "job_id": "8728865",
-      "slurm_state": "FAILED",
-      "artifact_status": "INCOMPLETE",
-      "configured_updates": 256,
-      "completed_updates": 211,
-      "allocated_gpu_seconds": 1400,
-      "queue_wait_seconds": 24,
-      "training_seconds": 1336.8872,
-      "mixed_reward_groups": 104,
-      "all_correct_groups": 93,
-      "all_incorrect_groups": 14,
-      "correct_completions": 614,
-      "format_valid_completions": 842,
-      "format_invalid_completions": 2,
-      "truncated_completions": 1,
-      "nonzero_gradient_updates": 104,
-      "zero_gradient_updates": 107,
-      "adapter_changed": true,
-      "frozen_base_probe_unchanged": true,
-      "recovery_state_complete": true,
-      "endpoint_evaluated": false
-    },
-    "main_grpo_resume": {
-      "job_id": "8751349",
-      "slurm_state": "FAILED",
-      "artifact_status": "INCOMPLETE",
-      "resumed_from_update": 211,
-      "completed_updates": 246,
-      "configured_updates": 256,
-      "allocated_gpu_seconds": 813,
-      "queue_wait_seconds": 20,
-      "training_seconds": 711.4642695560469,
-      "mixed_reward_groups_this_allocation": 16,
-      "nonzero_gradient_updates_this_allocation": 16,
-      "resume_fidelity_verified": true,
-      "adapter_changed": true,
-      "frozen_base_probe_unchanged": true,
-      "recovery_state_complete": true,
-      "endpoint_evaluated": false
-    },
-    "main_grpo_resume_246": {
-      "job_id": "8752209",
-      "slurm_state": "COMPLETED",
-      "artifact_status": "COMPLETE",
-      "resumed_from_update": 246,
-      "completed_updates": 256,
-      "configured_updates": 256,
-      "allocated_gpu_seconds": 131,
-      "training_seconds": 68.33386598713696,
-      "mixed_reward_groups_this_allocation": 5,
-      "all_correct_groups_this_allocation": 5,
-      "all_incorrect_groups_this_allocation": 0,
-      "nonzero_gradient_updates_this_allocation": 5,
-      "zero_gradient_updates_this_allocation": 5,
-      "resume_fidelity_verified": true,
-      "adapter_changed": true,
-      "frozen_base_probe_unchanged": true,
-      "final_adapter_present": true,
-      "endpoint_evaluated": false
-    },
-    "combined_grpo": {
-      "completed_updates": 256,
-      "configured_updates": 256,
+      "jobs": ["8728865", "8751349", "8752209"],
+      "optimizer_updates": 256,
       "mixed_reward_groups": 125,
       "all_correct_groups": 114,
       "all_incorrect_groups": 17,
       "nonzero_gradient_updates": 125,
       "zero_gradient_updates": 131,
       "allocated_gpu_seconds": 2344,
-      "final_adapter_present": true
+      "final_adapter_present": true,
+      "final_adapter_sha256": "1bc0d8d75a2c6b21e2fbb8fbd01ed3805ef7b7c033dd7ac266032d9c3681c17c"
     },
-    "main_continued_sft": {
-      "job_id": "8752246",
-      "slurm_state": "FAILED",
-      "allocated_gpu_seconds": 25,
-      "optimizer_updates": 0,
-      "artifact_present": false,
-      "failure": "SFTConfig rejected unsupported warmup_ratio before trainer construction",
-      "retry_submitted": false
+    "continued_sft": {
+      "failed_job": "8752246",
+      "failed_allocation_seconds": 25,
+      "failed_optimizer_updates": 0,
+      "successful_job": "8755041",
+      "successful_allocation_seconds": 2293,
+      "total_allocation_seconds_including_failure": 2318,
+      "target_gpu_seconds": 2344,
+      "successful_minus_target_gpu_seconds": -51,
+      "total_minus_target_gpu_seconds": -26,
+      "optimizer_updates": 526,
+      "examples_consumed": 8416,
+      "fixed_order_epochs": 1.1640570874324512,
+      "configured_step_ceiling": 704,
+      "adapter_changed": true,
+      "frozen_base_probe_unchanged": true,
+      "final_adapter_sha256": "e823e86c944eb4f34df657b41314f7ab2e10dc45ca67f8f1e9e6ddd1221b3f6b"
     },
-    "main_grpo_endpoint": "not run",
-    "continued_sft_endpoint": "not run",
-    "direct_primary_contrast": "unavailable because neither continuation produced two completed, evaluated endpoints"
+    "primary_contrast": {
+      "name": "main_grpo_minus_continued_sft",
+      "difference_percentage_points": -0.390625,
+      "wins": 16,
+      "losses": 17,
+      "ties": 223,
+      "paired_bootstrap_interval_percentage_points": [-4.6875, 3.90625],
+      "paired_bootstrap_samples": 10000,
+      "paired_bootstrap_seed": 20261220,
+      "uncertainty_scope": "fixed-question resampling only; one training seed"
+    }
   },
   "gpu_budget": {
     "stage1_gpu_seconds": 1955,
-    "followup_gpu_seconds": 4704,
-    "comparison_attempt_gpu_seconds": 2369,
-    "cumulative_gpu_seconds": 9028,
-    "cumulative_gpu_hours": 2.5077777778,
-    "remaining_gpu_seconds": 12572,
+    "bounded_followup_gpu_seconds": 4704,
+    "controlled_comparison_gpu_seconds": 6491,
+    "cumulative_gpu_seconds": 13150,
+    "cumulative_gpu_hours": 3.6527777777777777,
+    "remaining_gpu_seconds": 8450,
     "hard_limit_gpu_seconds": 21600,
-    "comparison_limit_gpu_seconds": 14400
-  }
+    "comparison_limit_gpu_seconds": 14400,
+    "comparison_remaining_gpu_seconds": 7909,
+    "failed_allocations_included": true
+  },
+  "conclusion": "This one-seed development comparison did not resolve an advantage for GRPO over comparable-compute continued SFT. Both continuations improved modestly over the shared SFT checkpoint but remained substantially below the original model."
 }
