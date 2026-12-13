@@ -55,13 +55,13 @@
     "gradient_accumulation_steps": 16,
     "learning_rate": 0.0001,
     "max_length": 1536,
-    "max_steps": 450,
+    "max_steps": 704,
     "lr_scheduler_type": "linear",
     "warmup_ratio": 0.0,
     "per_device_train_batch_size": 1,
     "deadline_next_update_seconds": 10,
     "save_reserve_seconds": 45,
-    "save_steps": 450,
+    "save_steps": 704,
     "seed": 20261219,
     "train_examples": 7217
   },
@@ -96,11 +96,13 @@
       "main_grpo_resume_246"
     ],
     "sft_ceiling_amendment": {
-      "status": "pending_actual_final_grpo_allocation",
+      "status": "frozen_before_training",
       "original_max_steps": 450,
       "original_grpo_target_seconds": 1500,
       "rule": "ceil(original_max_steps * actual_total_grpo_allocation_seconds / original_grpo_target_seconds)",
-      "scheduler": "linear with zero warmup over the amended max_steps horizon"
+      "actual_total_grpo_allocation_seconds": 2344,
+      "amended_max_steps": 704,
+      "scheduler": "linear with zero warmup over the amended 704-step horizon"
     },
     "same_hardware": "one NVIDIA L40S"
   },

@@ -1,5 +1,5 @@
 {
-  "status": "authorized_checkpoint_246_resume_pending_execution",
+  "status": "grpo_complete_sft_amendment_frozen",
   "execution_commit": "71ec16314a3515d10802ec054a96f0144f861aa9",
   "resume_execution_commit": "00a313fcd726e2094763358ddac537dd6517242a",
   "shared_sft_adapter": {
@@ -18,11 +18,11 @@
   },
   "compute": {
     "already_allocated_gpu_seconds": 6659,
-    "comparison_allocated_gpu_seconds": 2213,
-    "cumulative_allocated_gpu_seconds": 8872,
-    "remaining_authorized_gpu_seconds": 12728,
+    "comparison_allocated_gpu_seconds": 2344,
+    "cumulative_allocated_gpu_seconds": 9003,
+    "remaining_authorized_gpu_seconds": 12597,
     "comparison_static_max_gpu_seconds": 14400,
-    "unused_comparison_ceiling_gpu_seconds": 12187,
+    "unused_comparison_ceiling_gpu_seconds": 12056,
     "phase_max_minutes": {
       "main_grpo_original_attempt": 25,
       "main_grpo_resume_attempt": 15,
@@ -77,37 +77,44 @@
       "stopping_reason": "15-minute scheduler deadline guard stopped before 256 updates"
     },
     "main_grpo_resume_246": {
-      "status": "authorized_not_submitted",
+      "job_id": "8752209",
+      "slurm_state": "COMPLETED",
+      "artifact_status": "COMPLETE",
+      "allocated_gpu_seconds": 131,
       "resume_from_update": 246,
-      "required_final_update": 256,
+      "completed_updates": 256,
       "ceiling_minutes": 20,
       "output_directory": "checkpoints/main_grpo_resume_246",
-      "fresh_restart_authorized": false
+      "final_adapter_present": true,
+      "mixed_reward_groups_this_allocation": 5,
+      "adapter_changed_this_allocation": true
     },
     "main_continued_sft": {
-      "status": "not_run_blocked_by_incomplete_main_grpo"
+      "status": "authorized_pending_submission"
     },
     "main_grpo_eval": {
-      "status": "not_run_no_complete_grpo_endpoint"
+      "status": "authorized_pending_submission"
     },
     "main_continued_sft_eval": {
-      "status": "not_run_blocked_by_incomplete_main_grpo"
+      "status": "authorized_pending_submission"
     }
   },
   "next_decision": {
     "automatic_fresh_retry_authorized": false,
-    "checkpoint_246_resume_authorized": true,
+    "checkpoint_246_resume_completed": true,
     "latest_recovery_checkpoint": "checkpoints/main_grpo_resume/checkpoint-246",
     "remaining_configured_updates": 10,
-    "remaining_phase_static_max_gpu_seconds": 12000,
-    "project_worst_case_gpu_seconds": 20872,
-    "comparison_worst_case_gpu_seconds": 14213,
+    "remaining_phase_static_max_gpu_seconds": 10800,
+    "project_worst_case_gpu_seconds": 19803,
+    "comparison_worst_case_gpu_seconds": 13144,
     "sft_step_ceiling_amendment": {
-      "status": "pending_actual_final_grpo_allocation",
+      "status": "frozen_before_training",
       "original_max_steps": 450,
       "original_grpo_target_seconds": 1500,
       "rule": "ceil(450 * actual_total_grpo_allocation_seconds / 1500)",
-      "lr_schedule": "linear, zero warmup, horizon equals amended max_steps"
+      "actual_total_grpo_allocation_seconds": 2344,
+      "amended_max_steps": 704,
+      "lr_schedule": "linear, zero warmup, 704-step horizon"
     },
     "authorized_cumulative_cap_gpu_seconds": 21600,
     "authorized_comparison_cap_gpu_seconds": 14400,

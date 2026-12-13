@@ -1,6 +1,6 @@
 # Executing the prepared main comparison
 
-Status: **checkpoint-246 resume authorized, pending frozen preflight**. Job `8751349` faithfully reached update 246/256. The next allocation may only restore that checkpoint and finish the ten remaining updates; a fresh GRPO run is not authorized.
+Status: **GRPO complete; continued-SFT amendment frozen before submission**. Job `8752209` restored checkpoint 246 and finished at 256 total updates in 131 allocated seconds. All GRPO allocations total 2,344 seconds. Continued SFT is configured for that wall-clock target with the explicit 704-step schedule ceiling described below.
 
 ## Fixed boundary
 
@@ -93,7 +93,7 @@ CONTINUED_SFT_JOB_ID=$(sbatch --parsable --account="$SLURM_ACCOUNT" --partition=
 .venv/bin/python scripts/validate_phase_output.py --phase main_continued_sft
 ```
 
-Before SFT submission, replace its original 450-step safety ceiling using the frozen rule `ceil(450 * actual_total_GRPO_seconds / 1500)`. The amended value is both the hard step ceiling and the horizon of the explicitly configured zero-warmup linear learning-rate schedule. This preserves the original ratio of safety steps to planned GRPO seconds while making the changed schedule visible. Record the actual target, amended ceiling, examples/epochs possible at that ceiling, and execution commit in `reports/evidence/sft_compute_amendment.json`. If the amendment is not committed and manifested, SFT must not start.
+Before SFT submission, the original 450-step safety ceiling was replaced using the frozen rule `ceil(450 * actual_total_GRPO_seconds / 1500)`. With 2,344 actual GRPO seconds, this is 704 steps. The amended value is both the hard step ceiling and the horizon of the explicitly configured zero-warmup linear learning-rate schedule. This preserves the original ratio of safety steps to planned GRPO seconds while making the changed schedule visible. The decision, possible data reuse, and timing evidence are recorded in `reports/evidence/sft_compute_amendment.json`; the amendment must be committed and manifested before SFT starts.
 
 The SFT deadline is the earlier of the scheduler end and scheduler-start plus the completed GRPO allocation. At an optimizer boundary it reserves 45 seconds for saving plus at least 10 seconds for a possible next update. Hitting the amended step ceiling before the deadline is explicitly `INCOMPLETE`, not a compute match. Exact allocation equality is not asserted; record and report the observed mismatch:
 

@@ -1,0 +1,56 @@
+{
+  "status": "FROZEN_BEFORE_TRAINING",
+  "decision_date": "2026-12-13",
+  "grpo_allocation_records": [
+    {
+      "phase": "main_grpo",
+      "job_id": "8728865",
+      "state": "FAILED",
+      "allocated_gpu_seconds": 1400
+    },
+    {
+      "phase": "main_grpo_resume",
+      "job_id": "8751349",
+      "state": "FAILED",
+      "allocated_gpu_seconds": 813
+    },
+    {
+      "phase": "main_grpo_resume_246",
+      "job_id": "8752209",
+      "state": "COMPLETED",
+      "allocated_gpu_seconds": 131
+    }
+  ],
+  "actual_total_grpo_allocation_seconds": 2344,
+  "continued_sft_target_allocation_seconds": 2344,
+  "original_ceiling": {
+    "max_steps": 450,
+    "grpo_target_seconds": 1500,
+    "lr_scheduler_type": "linear",
+    "warmup_ratio": 0.0
+  },
+  "amendment": {
+    "calculation": "ceil(450 * 2344 / 1500)",
+    "max_steps": 704,
+    "save_steps": 704,
+    "lr_scheduler_type": "linear",
+    "warmup_ratio": 0.0,
+    "lr_schedule_horizon_steps": 704
+  },
+  "data_exposure_at_ceiling": {
+    "examples_per_optimizer_update": 16,
+    "available_fixed_order_examples": 7217,
+    "maximum_examples_consumed": 11264,
+    "maximum_dataset_passes": 1.560759318275
+  },
+  "timing_evidence": {
+    "source": "checkpoints/main_sft/sft_step_128_summary.json",
+    "measured_steady_update_seconds_mean": 3.8786860414172017,
+    "projected_updates_at_target_before_setup_and_saving": 604.3250472945998,
+    "interpretation": "704 is intended as a nonbinding safety ceiling; the allocation-derived deadline remains the primary stopping rule"
+  },
+  "honesty_gate": "If max_steps is reached before the allocation-derived deadline guard fires, training is INCOMPLETE and is not called compute matched.",
+  "source_adapter": "checkpoints/main_sft/final_adapter",
+  "source_adapter_digest": "2f1a20b3eb7227434a1893a17208469457c09d0abcaabe043f98fd8ec2b17c8e",
+  "prepared_from_resume_execution_commit": "c21d30e17f5fb2a0ce55afe6119fd3504d4c2d7f"
+}
