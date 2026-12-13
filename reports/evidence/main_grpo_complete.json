@@ -44,6 +44,7 @@
   "complete_arm": {
     "optimizer_updates": 256,
     "sampled_completions": 1024,
+    "correct_completions": 752,
     "mixed_reward_groups": 125,
     "all_correct_groups": 114,
     "all_incorrect_groups": 17,
@@ -51,6 +52,7 @@
     "zero_gradient_updates": 131,
     "allocated_gpu_seconds_across_all_grpo_jobs": 2344,
     "final_adapter": "checkpoints/main_grpo_resume_246/final_adapter",
+    "final_adapter_sha256": "1bc0d8d75a2c6b21e2fbb8fbd01ed3805ef7b7c033dd7ac266032d9c3681c17c",
     "endpoint_evaluated": false
   }
 }

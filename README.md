@@ -45,7 +45,7 @@ The complete GRPO arm contains 125 mixed, 114 all-correct, and 17 all-incorrect 
 
 Cumulative project allocation is 9,028 seconds (2.5078 GPU-hours). After freezing the 2,344-second compute target and explicit 704-step linear schedule, continued-SFT job `8752246` failed before trainer construction: pinned `SFTConfig` rejected the unsupported `warmup_ratio` keyword. No optimizer step or SFT artifact exists. The allocation was recorded and the sequence stopped without a retry or either endpoint evaluation, so the direct comparison remains unavailable.
 
-The compatibility correction now uses pinned `SFTConfig`'s supported `warmup_steps=0` field and has a constructor test, but it has not been exercised by another GPU job. See the v4 report and machine-readable GRPO, SFT-amendment, and failure evidence under `reports/evidence/`.
+The compatibility correction now uses pinned `SFTConfig`'s supported `warmup_steps=0` field and has a constructor test, but it has not been exercised by another GPU job. See the [v4 Markdown report](reports/Posttraining_Mathematical_Reasoning_Fixed_Compute_2026-12-13_v4.md), [v4 PDF](reports/Posttraining_Mathematical_Reasoning_Fixed_Compute_2026-12-13_v4.pdf), [complete-GRPO evidence](reports/evidence/main_grpo_complete.json), [SFT amendment](reports/evidence/sft_compute_amendment.json), and [failed-SFT evidence](reports/evidence/main_continued_sft_failed.json).
 
 ## My contribution
 

@@ -1,0 +1,95 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\title{Post-training Mathematical Reasoning\\Under a Fixed Compute Budget}
+\author{Technical report v4}
+\date{13 December 2026}
+
+\begin{document}
+\maketitle
+
+\textbf{Status.} The 256-update GRPO training arm is complete, but the comparison is not. Continued SFT failed before trainer construction or any optimizer update. Its allocation was counted; no retry or endpoint evaluation was submitted.
+
+\section{Question and evidence boundary}
+
+The question is: \emph{after shared supervised fine-tuning, what does GRPO add relative to comparable-compute continued SFT?} Both arms start from one main-SFT LoRA adapter. Evaluation uses the same 256 TRAIN-derived validation questions, parser, deterministic decoding, and 1,024-token cap. The official test split remains unopened.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{llll}
+\toprule
+Model & Status & Correct & Format-valid \\
+\midrule
+Original & complete & 242/256 (94.53\%) & 254/256 \\
+Shared main SFT & complete & 204/256 (79.69\%) & 256/256 \\
+Main SFT $\rightarrow$ GRPO & trained; not evaluated & --- & --- \\
+Main SFT $\rightarrow$ continued SFT & no artifact & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The direct paired contrast is unavailable. A complete training audit is not held-out performance evidence.
+
+\section{Faithful multi-resume GRPO completion}
+
+Execution commit \texttt{c21d30e17f5fb2a0ce55afe6119fd3504d4c2d7f} passed 66 pinned tests. The real preflight independently validated reward groups and tensor audits 0--210 and 211--245, their exact 246-group concatenation, adapter-digest continuity, and adapter, optimizer, scheduler, Trainer, RNG, and training-argument state.
+
+Job \texttt{8752209} restored step 246 and finished at 256 in 131 allocated seconds. The last ten updates took 68.33 training seconds. Five groups were mixed and five all-correct, exactly matching five nonzero and five zero-gradient updates. Nonzero gradient L2 norms ranged from 0.2228 to 0.4997. Peak allocated/reserved GPU memory was 3.57/4.01 GB. The adapter changed; the frozen base probe did not.
+
+Across all allocations, 125 of 256 groups were mixed, 114 all-correct, and 17 all-incorrect. Among 1,024 completions, 752 received reward one. Mixed and uniform groups exactly match 125 nonzero and 131 zero-gradient updates. The final adapter SHA-256 begins \texttt{1bc0d8d75a2c6b21} and is fully recorded in the machine-readable evidence.
+
+\section{Compute amendment and SFT failure}
+
+The three GRPO allocations were 1,400 seconds (failed at 211), 813 seconds (failed at 246), and 131 seconds (completed at 256), for a 2,344-second compute target.
+
+The original 450-step SFT ceiling was tied to 1,500 seconds. Before submission it was visibly amended to
+\[
+\left\lceil 450\frac{2344}{1500}\right\rceil=704.
+\]
+The same 704 steps define the zero-warmup linear schedule horizon; the wall-clock deadline remains the primary stop. At the ceiling, 11,264 examples or 1.561 fixed-order dataset passes are possible. This is disclosed as a scientific schedule amendment.
+
+Job \texttt{8752246} passed manifest, data, GPU, budget, and shared-adapter checks, then failed after model loading while constructing \texttt{SFTConfig}:
+
+\begin{quote}\ttfamily
+TypeError: SFTConfig.\_\_init\_\_() got an unexpected keyword argument `warmup\_ratio'
+\end{quote}
+
+Its allocation was 25 seconds. No trainer, optimizer update, checkpoint, or adapter artifact exists. Pinned Transformers 5.27 / TRL 1.20 uses \texttt{warmup\_steps}. The code now specifies \texttt{warmup\_steps=0}; all 67 pinned CPU tests pass, including exact corrected configuration construction. No GPU retry was submitted, so this is a compatibility correction, not a successful SFT result.
+
+\section{Accounting and next decision}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Boundary & Used & Authorized & Remaining \\
+\midrule
+Cumulative development & 9,028 s (2.5078 h) & 21,600 s & 12,572 s \\
+Controlled comparison & 2,369 s & 14,400 s & 12,031 s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All 19 allocations, including failures, are counted. No reservation remains. Unrelated queued jobs and the official test split were untouched.
+
+Completing the comparison requires a newly authorized corrected-SFT attempt from the original shared adapter, with a new phase and output directory preserving the failed record. Only after that arm validates should the two unchanged endpoint evaluations run. No retry is authorized or queued. This remains a one-seed development study, not a general SFT-versus-GRPO conclusion.
+
+\begin{thebibliography}{9}
+\bibitem{deepseekmath} Z. Shao et al. \emph{DeepSeekMath}. arXiv:2402.03300, 2024. \url{https://arxiv.org/abs/2402.03300}
+\bibitem{dapo} Q. Yu et al. \emph{DAPO}. arXiv:2503.14476, 2025. \url{https://arxiv.org/abs/2503.14476}
+\bibitem{gsm8k} OpenAI. \emph{GSM8K dataset card}. \url{https://huggingface.co/datasets/openai/gsm8k}
+\end{thebibliography}
+
+\end{document}

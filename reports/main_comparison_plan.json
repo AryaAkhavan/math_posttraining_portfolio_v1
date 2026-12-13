@@ -2,6 +2,8 @@
   "status": "stopped_after_continued_sft_setup_failure",
   "execution_commit": "71ec16314a3515d10802ec054a96f0144f861aa9",
   "resume_execution_commit": "00a313fcd726e2094763358ddac537dd6517242a",
+  "final_resume_execution_commit": "c21d30e17f5fb2a0ce55afe6119fd3504d4c2d7f",
+  "continued_sft_execution_commit": "3a76ed3fab0791fee090c48e37f707a768aea7c2",
   "shared_sft_adapter": {
     "path": "checkpoints/main_sft/final_adapter",
     "expected_digest": "2f1a20b3eb7227434a1893a17208469457c09d0abcaabe043f98fd8ec2b17c8e"
