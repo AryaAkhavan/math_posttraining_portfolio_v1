@@ -1,5 +1,5 @@
 {
-  "status": "stopped_after_incomplete_checkpoint_246_resume",
+  "status": "authorized_checkpoint_246_resume_pending_execution",
   "execution_commit": "71ec16314a3515d10802ec054a96f0144f861aa9",
   "resume_execution_commit": "00a313fcd726e2094763358ddac537dd6517242a",
   "shared_sft_adapter": {
@@ -26,7 +26,8 @@
     "phase_max_minutes": {
       "main_grpo_original_attempt": 25,
       "main_grpo_resume_attempt": 15,
-      "main_continued_sft": 45,
+      "main_grpo_resume_246_attempt": 20,
+      "main_continued_sft": 60,
       "main_grpo_eval": 60,
       "main_continued_sft_eval": 60
     }
@@ -75,6 +76,14 @@
       "final_adapter_present": false,
       "stopping_reason": "15-minute scheduler deadline guard stopped before 256 updates"
     },
+    "main_grpo_resume_246": {
+      "status": "authorized_not_submitted",
+      "resume_from_update": 246,
+      "required_final_update": 256,
+      "ceiling_minutes": 20,
+      "output_directory": "checkpoints/main_grpo_resume_246",
+      "fresh_restart_authorized": false
+    },
     "main_continued_sft": {
       "status": "not_run_blocked_by_incomplete_main_grpo"
     },
@@ -86,12 +95,20 @@
     }
   },
   "next_decision": {
-    "automatic_retry_authorized": false,
-    "resume_attempt_completed": true,
-    "resume_attempt_status": "INCOMPLETE",
+    "automatic_fresh_retry_authorized": false,
+    "checkpoint_246_resume_authorized": true,
     "latest_recovery_checkpoint": "checkpoints/main_grpo_resume/checkpoint-246",
     "remaining_configured_updates": 10,
-    "additional_gpu_work_requires_new_explicit_instruction": true,
+    "remaining_phase_static_max_gpu_seconds": 12000,
+    "project_worst_case_gpu_seconds": 20872,
+    "comparison_worst_case_gpu_seconds": 14213,
+    "sft_step_ceiling_amendment": {
+      "status": "pending_actual_final_grpo_allocation",
+      "original_max_steps": 450,
+      "original_grpo_target_seconds": 1500,
+      "rule": "ceil(450 * actual_total_grpo_allocation_seconds / 1500)",
+      "lr_schedule": "linear, zero warmup, horizon equals amended max_steps"
+    },
     "authorized_cumulative_cap_gpu_seconds": 21600,
     "authorized_comparison_cap_gpu_seconds": 14400,
     "scientific_settings_changed": false

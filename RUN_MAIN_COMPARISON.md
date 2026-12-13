@@ -1,6 +1,6 @@
 # Executing the prepared main comparison
 
-Status: **stopped after an incomplete checkpoint-211 resume**. Resume execution commit `00a313fcd726e2094763358ddac537dd6517242a` passed all 61 pinned tests and the real checkpoint preflight. Job `8751349` then faithfully resumed at update 211 but its 15-minute allocation stopped at 246/256. The fresh 45-minute alternative was not triggered, and no later phase was submitted.
+Status: **checkpoint-246 resume authorized, pending frozen preflight**. Job `8751349` faithfully reached update 246/256. The next allocation may only restore that checkpoint and finish the ten remaining updates; a fresh GRPO run is not authorized.
 
 ## Fixed boundary
 
@@ -12,7 +12,7 @@ Status: **stopped after an incomplete checkpoint-211 resume**. Resume execution 
 - Every job verifies the recorded input hashes and actual single NVIDIA L40S before model work. Training jobs also verify the shared source-adapter digest before optimization.
 - Scheduler start/end timestamps define the deadline, so common setup, loading, training, saving, and cleanup share the allocation. A partial training or evaluation is marked `INCOMPLETE`, retained, and never promoted to an endpoint.
 
-The cumulative development ceiling is 360 one-GPU minutes and the comparison ceiling is 240 minutes. The two GRPO allocations used 2,213 seconds; total project use is 8,872/21,600 seconds. Budget remains, but the explicit no-chaining rule blocks further work after the submitted resume failed.
+The cumulative development ceiling is 360 one-GPU minutes and the comparison ceiling is 240 minutes. The first two GRPO allocations used 2,213 seconds; total project use is 8,872/21,600 seconds. The remaining ceilings are 20 minutes for the checkpoint-246 resume and 60 minutes each for continued SFT and both endpoint evaluations. Their 12,000-second static maximum gives worst cases of 20,872/21,600 project seconds and 14,213/14,400 comparison seconds.
 
 ## Measured stop boundary
 
@@ -27,11 +27,11 @@ Checkpoint-211 resume job `8751349` waited 20 seconds and allocated 813 one-L40S
 
 ## Authorized resume preflight
 
-`scripts/verify_grpo_resume.py` must pass before submission. It requires the adapter, optimizer, scheduler, Trainer, RNG, and training-argument files; matches the checkpoint and incomplete-adapter bytes; checks the source-SFT lineage; validates all 211 consumed reward groups against fixed dataset positions; and derives the exact checkpoint adapter digest expected at resumed `on_train_begin`.
+`scripts/verify_grpo_resume.py` must pass before submission. It requires the adapter, optimizer, scheduler, Trainer, RNG, and training-argument files; matches the checkpoint and incomplete-adapter bytes; and checks the source-SFT lineage. The multi-resume check independently validates original call indices 0–210 and preserved resume indices 211–245, then requires their stored 246-group concatenation to be byte-for-byte equivalent as parsed JSON records. It also checks both callback boundaries, adapter-digest continuity, and all 246 production tensor audits before deriving the digest expected at the next `on_train_begin`.
 
-Pinned Transformers restores the PEFT adapter before `on_train_begin`, then restores optimizer and scheduler state. With `ignore_data_skip=False`, it fast-forwards 211 batches and restores RNG state immediately before the next batch. `shuffle_dataset=False`, `num_iterations=1`, and accumulation 1 make one skipped batch exactly one fixed prompt group. The resumed reward audit must begin at call index 211 and end at 255.
+Pinned Transformers restores the PEFT adapter before `on_train_begin`, then restores optimizer and scheduler state. With `ignore_data_skip=False`, it fast-forwards 246 batches and restores RNG state immediately before the next batch. `shuffle_dataset=False`, `num_iterations=1`, and accumulation 1 make one skipped batch exactly one fixed prompt group. The new reward audit must cover call indices 246–255 and the complete output must cover 0–255.
 
-The resume writes to `checkpoints/main_grpo_resume`, preserving every original incomplete artifact under `checkpoints/main_grpo`. Because it did not finish, continued SFT never received a compute target and endpoint evaluation never loaded the incomplete adapter.
+The resume writes to the new `checkpoints/main_grpo_resume_246` directory. Both earlier incomplete directories remain immutable. Continued SFT and evaluation are gated on a complete 256-update summary and final adapter in the new directory.
 
 ## Frozen sequential commands
 
@@ -52,27 +52,27 @@ export SLURM_PARTITION=your-gpu-partition
   --config configs/main_comparison.json
 .venv/bin/python scripts/verify_grpo_resume.py
 .venv/bin/python scripts/verify_execution_inputs.py \
-  --config configs/main_comparison.json --phase main_grpo_resume
+  --config configs/main_comparison.json --phase main_grpo_resume_246
 .venv/bin/python scripts/gpu_budget.py admit \
-  --config configs/main_comparison.json --phase main_grpo_resume
+  --config configs/main_comparison.json --phase main_grpo_resume_246
 
 GRPO_RESUME_JOB_ID=$(sbatch --parsable --account="$SLURM_ACCOUNT" --partition="$SLURM_PARTITION" \
   --gres=gpu:l40s:1 \
   --export=ALL,MPT_SCRATCH_DIR="$MPT_SCRATCH_DIR",MPT_EXECUTION_MANIFEST="$MPT_EXECUTION_MANIFEST" \
-  slurm/main_grpo_resume.sbatch
+  slurm/main_grpo_resume_246.sbatch
 )
 .venv/bin/python scripts/gpu_budget.py reserve \
-  --config configs/main_comparison.json --phase main_grpo_resume --job-id "$GRPO_RESUME_JOB_ID"
+  --config configs/main_comparison.json --phase main_grpo_resume_246 --job-id "$GRPO_RESUME_JOB_ID"
 .venv/bin/python scripts/gpu_budget.py record \
-  --config configs/main_comparison.json --phase main_grpo_resume --job-id "$GRPO_RESUME_JOB_ID"
-.venv/bin/python scripts/validate_phase_output.py --phase main_grpo_resume
+  --config configs/main_comparison.json --phase main_grpo_resume_246 --job-id "$GRPO_RESUME_JOB_ID"
+.venv/bin/python scripts/validate_phase_output.py --phase main_grpo_resume_246
 ```
 
-Only after `main_grpo_resume` passes the validator may the sum of both GRPO allocations be supplied to continued SFT:
+Only after `main_grpo_resume_246` passes the validator may the sum of all three GRPO allocations be supplied to continued SFT:
 
 ```bash
 export MPT_COMPUTE_MATCH_SECONDS=$(
-  .venv/bin/python -c 'import json; x=json.load(open("artifacts/gpu_budget.json")); print(sum(r["allocated_gpu_seconds"] for r in x["records"] if r["phase"] in {"main_grpo", "main_grpo_resume"}))'
+  .venv/bin/python -c 'import json; c=json.load(open("configs/main_comparison.json")); x=json.load(open("artifacts/gpu_budget.json")); p=set(c["compute_accounting"]["grpo_allocation_phases"]); print(sum(r["allocated_gpu_seconds"] for r in x["records"] if r["phase"] in p))'
 )
 
 .venv/bin/python scripts/verify_execution_inputs.py \
@@ -93,7 +93,9 @@ CONTINUED_SFT_JOB_ID=$(sbatch --parsable --account="$SLURM_ACCOUNT" --partition=
 .venv/bin/python scripts/validate_phase_output.py --phase main_continued_sft
 ```
 
-The SFT deadline is the earlier of the scheduler end and scheduler-start plus the completed GRPO allocation. At an optimizer boundary it reserves 45 seconds for saving plus at least 10 seconds for a possible next update. Exact equality is not asserted; record and report the observed mismatch:
+Before SFT submission, replace its original 450-step safety ceiling using the frozen rule `ceil(450 * actual_total_GRPO_seconds / 1500)`. The amended value is both the hard step ceiling and the horizon of the explicitly configured zero-warmup linear learning-rate schedule. This preserves the original ratio of safety steps to planned GRPO seconds while making the changed schedule visible. Record the actual target, amended ceiling, examples/epochs possible at that ceiling, and execution commit in `reports/evidence/sft_compute_amendment.json`. If the amendment is not committed and manifested, SFT must not start.
+
+The SFT deadline is the earlier of the scheduler end and scheduler-start plus the completed GRPO allocation. At an optimizer boundary it reserves 45 seconds for saving plus at least 10 seconds for a possible next update. Hitting the amended step ceiling before the deadline is explicitly `INCOMPLETE`, not a compute match. Exact allocation equality is not asserted; record and report the observed mismatch:
 
 ```bash
 .venv/bin/python scripts/summarize_compute_match.py
@@ -127,6 +129,6 @@ export MAIN_CONTINUED_SFT_EVAL_SECONDS=$(
 .venv/bin/python scripts/build_report_assets.py
 ```
 
-If a separately authorized execution eventually completes every phase, the primary result is `main_grpo_minus_continued_sft`: its paired percentage-point difference, wins/losses/ties, and seeded 10,000-resample fixed-question interval. Report continuation training costs separately from endpoint-evaluation costs. Do not infer the direct contrast from separate intervals, call equal update counts compute matching, or interpret a single training seed as seed-to-seed uncertainty.
+If every phase completes, the primary result is `main_grpo_minus_continued_sft`: its paired percentage-point difference, wins/losses/ties, and seeded 10,000-resample fixed-question interval. Report continuation training costs separately from endpoint-evaluation costs. Do not infer the direct contrast from separate intervals, call equal update counts compute matching, or interpret a single training seed as seed-to-seed uncertainty.
 
-The resume failed incomplete, its allocation is recorded, and this procedure is stopped. Checkpoint 246 is recoverable, but using it requires a new explicit instruction; no retry is queued.
+Stop without a fresh retry if checkpoint-246 recovery is invalid or the new resume genuinely fails. Otherwise reconcile its actual allocation, freeze the SFT amendment, and continue sequentially through SFT and both endpoints without routine confirmation.

@@ -17,17 +17,15 @@ def one_phase_record(ledger: dict, phase: str) -> dict:
     return records[0]
 
 
-def grpo_allocation_records(ledger: dict) -> list[dict]:
-    """Return the failed first allocation plus the successful resume.
+def grpo_allocation_records(ledger: dict, phases: list[str]) -> list[dict]:
+    """Return every allocation used to produce the completed GRPO endpoint."""
 
-    Both allocations are part of the measured cost of producing the completed
-    GRPO endpoint. The failed allocation is retained rather than hidden, while
-    the resume itself must have completed successfully.
-    """
-
-    first = one_phase_record_allowing_failure(ledger, "main_grpo")
-    resumed = one_phase_record(ledger, "main_grpo_resume")
-    return [first, resumed]
+    if not phases:
+        raise ValueError("GRPO allocation phase list is empty")
+    records = [one_phase_record_allowing_failure(ledger, phase) for phase in phases]
+    if records[-1]["state"] != "COMPLETED":
+        raise ValueError("the final GRPO recovery allocation did not complete")
+    return records
 
 
 def one_phase_record_allowing_failure(ledger: dict, phase: str) -> dict:
@@ -42,7 +40,7 @@ def main() -> None:
     parser.add_argument("--config", default="configs/main_comparison.json")
     parser.add_argument("--ledger", default="artifacts/gpu_budget.json")
     parser.add_argument(
-        "--grpo-summary", default="checkpoints/main_grpo_resume/summary.json"
+        "--grpo-summary", default="checkpoints/main_grpo_resume_246/summary.json"
     )
     parser.add_argument(
         "--sft-summary", default="checkpoints/main_continued_sft/summary.json"
@@ -52,7 +50,9 @@ def main() -> None:
 
     config = read_json(args.config)
     ledger = read_json(args.ledger)
-    grpo_records = grpo_allocation_records(ledger)
+    grpo_records = grpo_allocation_records(
+        ledger, list(config["compute_accounting"]["grpo_allocation_phases"])
+    )
     sft_record = one_phase_record(ledger, "main_continued_sft")
     grpo_seconds = sum(int(record["allocated_gpu_seconds"]) for record in grpo_records)
     sft_seconds = int(sft_record["allocated_gpu_seconds"])

@@ -24,6 +24,23 @@ from math_posttraining.training_audit import (
 )
 
 
+def sft_completion_status(
+    *,
+    final_step: int,
+    configured_max_steps: int,
+    time_limited: bool,
+    deadline_triggered: bool,
+    stopped_for_resume_test: bool,
+) -> str:
+    """Distinguish a compute-matched stop from an exhausted step ceiling."""
+
+    if time_limited:
+        return "COMPLETE" if deadline_triggered else "INCOMPLETE"
+    if stopped_for_resume_test:
+        return "INTERRUPTED_FOR_RESUME_TEST"
+    return "COMPLETE" if final_step == configured_max_steps else "INCOMPLETE"
+
+
 def main() -> None:
     script_started = time.perf_counter()
     parser = argparse.ArgumentParser()
@@ -50,6 +67,8 @@ def main() -> None:
         raise RuntimeError("SFT training is GPU-only; submit through Slurm")
     config = read_json(args.config)
     sft = config["sft"]
+    lr_scheduler_type = sft.get("lr_scheduler_type", "linear")
+    warmup_ratio = float(sft.get("warmup_ratio", 0.0))
     lora = config["lora"]
     model_config = config["model"]
     set_seed(sft["seed"])
@@ -163,6 +182,8 @@ def main() -> None:
         per_device_train_batch_size=sft["per_device_train_batch_size"],
         gradient_accumulation_steps=sft["gradient_accumulation_steps"],
         learning_rate=sft["learning_rate"],
+        lr_scheduler_type=lr_scheduler_type,
+        warmup_ratio=warmup_ratio,
         max_length=sft["max_length"],
         completion_only_loss=True,
         bf16=dtype == torch.bfloat16,
@@ -257,6 +278,15 @@ def main() -> None:
             raise AssertionError(f"expected global step {expected_step}, got {final_step}")
     if resume_audit and final_step <= resume_audit["checkpoint_global_step"]:
         raise AssertionError("resumed run did not advance past checkpoint global step")
+    completion_status = sft_completion_status(
+        final_step=final_step,
+        configured_max_steps=sft["max_steps"],
+        time_limited=time_limited,
+        deadline_triggered=(
+            deadline_callback.deadline_triggered if deadline_callback else False
+        ),
+        stopped_for_resume_test=args.stop_after_step is not None,
+    )
 
     begin_events = [event for event in finite_callback.events if event["event"] == "train_begin"]
     end_events = [event for event in finite_callback.events if event["event"] == "train_end"]
@@ -277,7 +307,7 @@ def main() -> None:
 
     artifact_name = (
         "final_adapter"
-        if final_step == sft["max_steps"] or time_limited
+        if completion_status == "COMPLETE"
         else f"adapter_step_{final_step}"
     )
     adapter_path = output_dir / artifact_name
@@ -332,11 +362,7 @@ def main() -> None:
     if any(isinstance(value, float) and not math.isfinite(value) for value in metrics.values()):
         raise FloatingPointError("training returned a non-finite metric")
     summary = {
-        "status": (
-            "COMPLETE"
-            if time_limited or final_step == sft["max_steps"]
-            else "INTERRUPTED_FOR_RESUME_TEST"
-        ),
+        "status": completion_status,
         "artifact_label": sft.get("artifact_label", "SFT_SMOKE_TEST_ONLY"),
         "global_step": final_step,
         "configured_max_steps": sft["max_steps"],
@@ -366,6 +392,8 @@ def main() -> None:
         "mask_audit": mask_audit,
         "gradient_accumulation_steps": sft["gradient_accumulation_steps"],
         "learning_rate": sft["learning_rate"],
+        "lr_scheduler_type": lr_scheduler_type,
+        "warmup_ratio": warmup_ratio,
         "training_examples_available": len(dataset),
         "training_examples_consumed": final_step * examples_per_update,
         "exact_one_epoch": final_step * examples_per_update == len(dataset),
@@ -383,6 +411,29 @@ def main() -> None:
     }
     write_json(output_dir / f"sft_step_{final_step}_summary.json", summary)
     write_json(output_dir / "summary.json", summary)
+    if completion_status == "INCOMPLETE":
+        reason = (
+            "configured SFT max_steps was reached before the compute target"
+            if time_limited and final_step == sft["max_steps"]
+            else "SFT stopped before its configured completion boundary"
+        )
+        write_json(
+            output_dir / "INCOMPLETE.json",
+            {
+                "status": "INCOMPLETE",
+                "reason": reason,
+                "global_step": final_step,
+                "configured_max_steps": sft["max_steps"],
+                "target_allocation_seconds": args.target_allocation_seconds,
+                "deadline_triggered": (
+                    deadline_callback.deadline_triggered
+                    if deadline_callback
+                    else False
+                ),
+                "adapter_artifact": str(adapter_path),
+            },
+        )
+        raise RuntimeError(reason)
 
 
 if __name__ == "__main__":

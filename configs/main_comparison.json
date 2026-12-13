@@ -1,5 +1,5 @@
 {
-  "status": "authorized_resume_pending_execution",
+  "status": "authorized_checkpoint_246_resume_pending_execution",
   "model": {
     "id": "Qwen/Qwen2.5-Math-1.5B-Instruct",
     "license": "Apache-2.0",
@@ -56,6 +56,8 @@
     "learning_rate": 0.0001,
     "max_length": 1536,
     "max_steps": 450,
+    "lr_scheduler_type": "linear",
+    "warmup_ratio": 0.0,
     "per_device_train_batch_size": 1,
     "deadline_next_update_seconds": 10,
     "save_reserve_seconds": 45,
@@ -87,11 +89,34 @@
       "queue time",
       "endpoint evaluation jobs"
     ],
-    "match_rule": "continued SFT targets the completed main GRPO job's allocated GPU-seconds; report the observed mismatch",
+    "match_rule": "continued SFT targets all allocated GPU-seconds used to produce the completed GRPO endpoint, including failed and resumed allocations; report the observed mismatch",
+    "grpo_allocation_phases": [
+      "main_grpo",
+      "main_grpo_resume",
+      "main_grpo_resume_246"
+    ],
+    "sft_ceiling_amendment": {
+      "status": "pending_actual_final_grpo_allocation",
+      "original_max_steps": 450,
+      "original_grpo_target_seconds": 1500,
+      "rule": "ceil(original_max_steps * actual_total_grpo_allocation_seconds / original_grpo_target_seconds)",
+      "scheduler": "linear with zero warmup over the amended max_steps horizon"
+    },
     "same_hardware": "one NVIDIA L40S"
   },
   "execution_inputs": {
     "main_grpo_resume": [
+      {
+        "path": "data/main_grpo_train_ids.json",
+        "sha256": "6c3e084267e567edf722037ec1b95f55112a8c315ae114672f663874fc68c09e",
+        "json_array_count": 256
+      },
+      {
+        "path": "data/main_grpo_train.jsonl",
+        "sha256": "4eb40ac3515cfa7492669873d85ccf6d9a47834a4eeb60ee9dc6f99e3151f751"
+      }
+    ],
+    "main_grpo_resume_246": [
       {
         "path": "data/main_grpo_train_ids.json",
         "sha256": "6c3e084267e567edf722037ec1b95f55112a8c315ae114672f663874fc68c09e",
@@ -144,18 +169,19 @@
     "comparison_limit_gpu_minutes": 240,
     "one_gpu_only": true,
     "planned": {
-      "main_grpo_resume": 15,
-      "main_continued_sft": 45,
+      "main_grpo_resume_246": 20,
+      "main_continued_sft": 60,
       "main_grpo_eval": 60,
       "main_continued_sft_eval": 60
     },
     "comparison_phases": [
       "main_grpo",
       "main_grpo_resume",
+      "main_grpo_resume_246",
       "main_continued_sft",
       "main_grpo_eval",
       "main_continued_sft_eval"
     ],
-    "planned_total_gpu_minutes": 180
+    "planned_total_gpu_minutes": 200
   }
 }

@@ -15,10 +15,10 @@ def main() -> None:
     parser.add_argument("--config", default="configs/main_comparison.json")
     parser.add_argument("--data", default="data/main_grpo_train.jsonl")
     parser.add_argument(
-        "--checkpoint", default="checkpoints/main_grpo/checkpoint-211"
+        "--checkpoint", default="checkpoints/main_grpo_resume/checkpoint-246"
     )
     parser.add_argument(
-        "--prior-summary", default="checkpoints/main_grpo/summary.json"
+        "--prior-summary", default="checkpoints/main_grpo_resume/summary.json"
     )
     parser.add_argument(
         "--output", default="artifacts/main_grpo_resume_preflight.json"

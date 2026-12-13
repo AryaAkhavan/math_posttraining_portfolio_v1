@@ -101,3 +101,12 @@ produced sixteen nonzero-gradient updates; nineteen uniform groups produced
 zero gradients. Because the output is still `INCOMPLETE`, neither this adapter
 nor checkpoint 246 enters endpoint evaluation. The no-chaining rule also means
 the authorized fresh-run alternative was not submitted after the resume.
+
+The checkpoint-246 recovery adds a recursive history check rather than treating
+the latest directory as a monolithic run. It validates groups 0–210 from the
+first allocation and 211–245 from the second, requires the saved 246-group
+concatenation to equal those preserved segments, and checks tensor-audit counts
+and adapter digests at both allocation boundaries. Only then may Transformers
+restore step 246 and fast-forward the fixed dataloader to group 246. The ten new
+groups are written to a third directory; earlier checkpoints and audit records
+remain unchanged.

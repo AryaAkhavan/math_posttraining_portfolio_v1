@@ -189,6 +189,141 @@ def validate_reward_record_sequence(
             )
 
 
+def resolve_recorded_path(raw_path: str, *, record_directory: Path) -> Path:
+    """Resolve a path written by an earlier run without rewriting its record."""
+
+    path = Path(raw_path)
+    if path.exists() or path.is_absolute():
+        return path
+    sibling = record_directory / path.name
+    if sibling.exists():
+        return sibling
+    return path
+
+
+def validate_preserved_grpo_history(
+    *,
+    summary_path: Path,
+    rows: list[dict[str, Any]],
+    group_size: int,
+    expected_source_digest: str,
+    expected_end_step: int,
+    visited_summaries: set[Path] | None = None,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], str]:
+    """Validate every immutable segment leading to one recovery checkpoint.
+
+    Each run stores only the tensors and reward records generated during that
+    allocation.  A resumed run additionally stores their exact concatenation
+    with all earlier segments.  Recursing through ``resume.prior_summary``
+    proves both preserved pieces independently before accepting the combined
+    prefix.  The returned records therefore cover call indices
+    ``[0, expected_end_step)`` exactly once.
+    """
+
+    resolved_summary = summary_path.resolve()
+    visited = set() if visited_summaries is None else visited_summaries
+    if resolved_summary in visited:
+        raise ValueError("GRPO resume summaries contain a lineage cycle")
+    visited.add(resolved_summary)
+
+    summary = read_json(summary_path)
+    if summary.get("status") != "INCOMPLETE":
+        raise ValueError("GRPO resume history must contain incomplete segments")
+    if summary.get("source_sft_adapter_digest") != expected_source_digest:
+        raise AssertionError("resume lineage does not start from the frozen SFT adapter")
+    end_step = int(summary.get("global_step", -1))
+    if end_step != expected_end_step:
+        raise ValueError("preserved GRPO summary ends at the wrong global step")
+
+    resume = summary.get("resume")
+    prior_records: list[dict[str, Any]] = []
+    prior_segments: list[dict[str, Any]] = []
+    prior_end_digest = None
+    if resume:
+        start_step = int(resume.get("checkpoint_global_step", -1))
+        prior_summary_path = resolve_recorded_path(
+            str(resume.get("prior_summary", "")),
+            record_directory=summary_path.parent,
+        )
+        if not prior_summary_path.is_file():
+            raise FileNotFoundError("preserved predecessor GRPO summary is missing")
+        prior_records, prior_segments, prior_end_digest = validate_preserved_grpo_history(
+            summary_path=prior_summary_path,
+            rows=rows,
+            group_size=group_size,
+            expected_source_digest=expected_source_digest,
+            expected_end_step=start_step,
+            visited_summaries=visited,
+        )
+        if int(resume.get("prior_reward_groups", -1)) != start_step:
+            raise ValueError("resume metadata has the wrong prior reward-group count")
+        if int(resume.get("prior_production_tensor_audits", -1)) != start_step:
+            raise ValueError("resume metadata has the wrong prior tensor-audit count")
+        if resume.get("expected_checkpoint_adapter_digest") != prior_end_digest:
+            raise AssertionError("adapter digest is discontinuous across GRPO segments")
+    else:
+        start_step = 0
+
+    if not 0 <= start_step < end_step:
+        raise ValueError("GRPO history segment has invalid step boundaries")
+    segment_records = read_jsonl(summary_path.parent / "reward_alignment.jsonl")
+    validate_reward_record_sequence(
+        segment_records,
+        rows,
+        group_size=group_size,
+        first_call_index=start_step,
+        expected_groups=end_step - start_step,
+    )
+    complete_records = prior_records + segment_records
+    validate_reward_record_sequence(
+        complete_records,
+        rows,
+        group_size=group_size,
+        first_call_index=0,
+        expected_groups=end_step,
+    )
+    if resume:
+        combined_path = summary_path.parent / "full_reward_alignment.jsonl"
+        if not combined_path.is_file():
+            raise FileNotFoundError("resumed GRPO segment lacks its combined reward history")
+        if read_jsonl(combined_path) != complete_records:
+            raise AssertionError("combined reward history differs from preserved segments")
+
+    tensor_audits = summary.get("production_tensor_audits", [])
+    if len(tensor_audits) != end_step - start_step:
+        raise ValueError("segment tensor-audit count does not match its optimizer updates")
+    prior_tensor_audits = sum(
+        int(segment["production_tensor_audits"]) for segment in prior_segments
+    )
+    if prior_tensor_audits + len(tensor_audits) != end_step:
+        raise ValueError("complete tensor-audit history does not match global step")
+
+    finite_audit = read_json(summary_path.parent / "finite_training_audit.json")
+    begin_events = [
+        event for event in finite_audit["events"] if event.get("event") == "train_begin"
+    ]
+    end_events = [
+        event for event in finite_audit["events"] if event.get("event") == "train_end"
+    ]
+    if len(begin_events) != 1 or int(begin_events[0]["global_step"]) != start_step:
+        raise ValueError("segment training audit begins at the wrong global step")
+    if len(end_events) != 1 or int(end_events[0]["global_step"]) != end_step:
+        raise ValueError("segment training audit ends at the wrong global step")
+    if prior_end_digest is not None and begin_events[0]["adapter_digest"] != prior_end_digest:
+        raise AssertionError("live adapter digest is discontinuous across GRPO segments")
+    end_digest = str(end_events[0]["adapter_digest"])
+    segment = {
+        "summary": str(summary_path),
+        "first_call_index": start_step,
+        "end_call_index_exclusive": end_step,
+        "reward_groups": end_step - start_step,
+        "production_tensor_audits": len(tensor_audits),
+        "train_begin_adapter_digest": str(begin_events[0]["adapter_digest"]),
+        "train_end_adapter_digest": end_digest,
+    }
+    return complete_records, prior_segments + [segment], end_digest
+
+
 def validate_grpo_resume_checkpoint(
     *,
     checkpoint: Path,
@@ -237,8 +372,15 @@ def validate_grpo_resume_checkpoint(
         raise ValueError("resume checkpoint is not inside the configured GRPO run")
 
     prior_dir = prior_summary_path.parent
-    prior_records_path = prior_dir / "reward_alignment.jsonl"
-    prior_records = read_jsonl(prior_records_path)
+    prior_records, history_segments, checkpoint_adapter_digest = (
+        validate_preserved_grpo_history(
+            summary_path=prior_summary_path,
+            rows=rows,
+            group_size=group_size,
+            expected_source_digest=expected_source_digest,
+            expected_end_step=checkpoint_step,
+        )
+    )
     validate_reward_record_sequence(
         prior_records,
         rows,
@@ -246,14 +388,6 @@ def validate_grpo_resume_checkpoint(
         first_call_index=0,
         expected_groups=checkpoint_step,
     )
-
-    prior_audit = read_json(prior_dir / "finite_training_audit.json")
-    end_events = [
-        event for event in prior_audit["events"] if event.get("event") == "train_end"
-    ]
-    if len(end_events) != 1 or int(end_events[0]["global_step"]) != checkpoint_step:
-        raise ValueError("prior training audit does not end at the checkpoint step")
-    checkpoint_adapter_digest = str(end_events[0]["adapter_digest"])
 
     prior_artifact = Path(str(prior_summary["adapter_artifact"]))
     if not prior_artifact.is_absolute() and not prior_artifact.exists():
@@ -265,8 +399,10 @@ def validate_grpo_resume_checkpoint(
     if checkpoint_sha256 != sha256_file(prior_adapter_file):
         raise AssertionError("checkpoint adapter differs from the incomplete adapter")
 
-    prior_tensor_audits = prior_summary.get("production_tensor_audits", [])
-    if len(prior_tensor_audits) != checkpoint_step:
+    prior_tensor_audits = sum(
+        int(segment["production_tensor_audits"]) for segment in history_segments
+    )
+    if prior_tensor_audits != checkpoint_step:
         raise ValueError("prior production tensor audit count does not match global step")
     return (
         {
@@ -281,7 +417,8 @@ def validate_grpo_resume_checkpoint(
             "checkpoint_adapter_sha256": checkpoint_sha256,
             "expected_checkpoint_adapter_digest": checkpoint_adapter_digest,
             "prior_reward_groups": checkpoint_step,
-            "prior_production_tensor_audits": len(prior_tensor_audits),
+            "prior_production_tensor_audits": prior_tensor_audits,
+            "preserved_history_segments": history_segments,
             "data_skip_policy": "Trainer fast-forwards checkpoint_global_step batches",
         },
         prior_records,

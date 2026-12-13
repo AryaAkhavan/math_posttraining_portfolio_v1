@@ -17,6 +17,6 @@ source slurm/common.sh
   --mode baseline \
   --config configs/main_comparison.json \
   --ids-file data/main_validation_ids.json \
-  --adapter checkpoints/main_grpo_resume/final_adapter \
+  --adapter checkpoints/main_grpo_resume_246/final_adapter \
   --allocation-end-epoch "$MPT_SLURM_JOB_END_EPOCH" \
   --output-dir results/main_grpo

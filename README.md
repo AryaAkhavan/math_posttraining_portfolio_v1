@@ -45,6 +45,8 @@ The first partial run found 104 mixed, 93 all-correct, and 14 all-incorrect grou
 
 Cumulative project allocation is 8,872 seconds (2.4644 GPU-hours), including both failed GRPO allocations. Continued SFT and endpoint jobs were not submitted. See the [v3 Markdown report](reports/Posttraining_Mathematical_Reasoning_Fixed_Compute_2026-12-13_v3.md), [v3 PDF](reports/Posttraining_Mathematical_Reasoning_Fixed_Compute_2026-12-13_v3.pdf), [first incomplete-run evidence](reports/evidence/main_grpo_incomplete.json), and [resume evidence](reports/evidence/main_grpo_resume_incomplete.json).
 
+A checkpoint-246-only recovery is now authorized. Its preflight validates the complete two-segment history before restoring state; no fresh GRPO restart is permitted. Continued SFT remains gated on that recovery and on a committed, explicit amendment resolving the original 450-step ceiling against the actual total cost of all GRPO allocations.
+
 ## My contribution
 
 I built and audited the end-to-end development pipeline: immutable TRAIN-only data preparation, stable prompt IDs, strict answer parsing and reward alignment, completion-only LoRA SFT with real checkpoint resumption, exact installed-TRL loss/gradient tests, production GRPO tensor and parameter audits, append-only GPU accounting, paired endpoint analysis, and one-GPU Slurm entry points. I also preserved failed attempts and corrected the masking, cache, BF16 reload, prompt-length, and padded-generation audits without changing the configured training objective.
