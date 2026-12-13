@@ -1,0 +1,109 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black}
+\setlist{nosep,leftmargin=*}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\title{\vspace{-1.8em}\textbf{Post-training Mathematical Reasoning\\Under a Fixed Compute Budget}}
+\author{Technical report v3}
+\date{13 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.4em}
+\textbf{Status.} The comparison remains incomplete. A verified checkpoint-211 resume completed 35 additional updates, but its authorized 15-minute allocation stopped at 246/256. Continued SFT and both new endpoint evaluations were not submitted. Checkpoint 246 is recoverable but is not an endpoint.
+
+\section{Question and immutable evidence}
+
+The question is: \emph{after a shared supervised fine-tuning stage, what does GRPO add relative to spending comparable GPU time on continued SFT?} The study uses pinned Qwen2.5-Math-1.5B-Instruct, rank-16 LoRA, and a TRAIN-derived GSM8K reserve. The official test split remains unopened.
+
+The parser prefers one numeric \verb|\boxed{...}| marker and also accepts one legacy terminal \verb|Final answer: ...| line. Both continuations must descend from the exact shared SFT adapter.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{llllr}
+\toprule
+Endpoint & Status & Accuracy & Format & Eval allocation \\
+\midrule
+Original & complete & 242/256 (94.53\%) & 254/256 & 1,959 s \\
+Main SFT & complete & 204/256 (79.69\%) & 256/256 & 848 s \\
+SFT $\rightarrow$ GRPO & incomplete at 246/256; not evaluated & --- & --- & --- \\
+SFT $\rightarrow$ continued SFT & not run & --- & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Main SFT changed accuracy by $-14.84$ percentage points. Its fixed-question paired interval is $[-19.92,-9.77]$ points and does not measure training-seed variation.
+
+\section{Resume verification}
+
+Execution commit \texttt{00a313fcd726e2094763358ddac537dd6517242a} preserves the configured model, LoRA, DAPO objective, reward, seed, data order, and 256-update maximum. All 61 pinned tests passed, including installed-TRL loss and gradient comparisons.
+
+CPU preflight verified model, optimizer, scheduler, Trainer, RNG, and training-argument state; byte equality of checkpoint and incomplete-adapter weights; the shared-SFT lineage; and all 211 prior groups against fixed rows 0--210. Live assertions observed global step 211 and the expected checkpoint adapter digest. Transformers fast-forwarded the unshuffled dataloader and restored RNG before the next batch. The scheduler continued at learning rate $1.7578125\times10^{-6}$ rather than restarting.
+
+\section{Measured resume outcome}
+
+Job \texttt{8751349} waited 20 seconds, then ran on one NVIDIA L40S from 09:02:05 to 09:15:38 on 13 December 2026. Slurm recorded \texttt{FAILED} and 813 allocated seconds because the honesty gate raised after saving incomplete artifacts.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lr}
+\toprule
+Resume diagnostic & Measurement \\
+\midrule
+Starting / ending global step & 211 / 246 \\
+Completed updates & 35 \\
+Mixed / all-correct / all-incorrect & 16 / 16 / 3 \\
+Nonzero / zero-gradient updates & 16 / 19 \\
+Nonzero gradient L2 range & 0.2401--0.8220 \\
+Training time & 711.46 s \\
+Steady update mean / maximum & 19.89 s / 51.56 s \\
+Peak allocated / reserved memory & 3.59 GB / 4.13 GB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The adapter changed and the frozen base did not. Checkpoint 246 contains adapter, optimizer, scheduler, Trainer, and RNG state. No final adapter exists, and the validator rejects the phase as \texttt{INCOMPLETE}.
+
+Across both allocations, the partial arm has 246 groups: 120 mixed, 109 all-correct, and 17 all-incorrect. This exactly matches 120 nonzero and 126 zero-gradient updates. Among 984 completions, 718 were correct, 982 format-valid, two format-invalid, and one truncated. Total GRPO allocation is 2,213 seconds. These are optimization diagnostics, not endpoint evidence.
+
+\section{Stopping rule and accounting}
+
+The authorization prohibited automatically chaining a failed resume into a fresh retry. The supported resume was submitted and ended incomplete, so no fresh GRPO, continued SFT, or endpoint evaluation was submitted. The direct GRPO-minus-continued-SFT difference and paired interval are unavailable.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Boundary & Used & Authorized & Remaining \\
+\midrule
+Cumulative development & 8,872 s (2.4644 h) & 21,600 s & 12,728 s \\
+Controlled comparison & 2,213 s & 14,400 s & 12,187 s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All 17 allocations, including failures, are counted. No reservation remains. Unrelated queued jobs and the official test split were untouched.
+
+\section{Next decision and scope}
+
+Completing the comparison requires a new explicit instruction. Checkpoint 246 is faithful and has ten configured updates remaining, but neither another resume nor a fresh run is authorized or queued. Future compute matching must disclose both failed GRPO allocations and any recovery cost.
+
+This is a development study, not a final benchmark or general algorithm claim. Exact dependencies are locked in \texttt{uv.lock}; the procedure and stopping rule are in \texttt{RUN\_MAIN\_COMPARISON.md}. Weights, raw logs, credentials, and private paths are excluded from Git.
+
+\begin{thebibliography}{9}
+\bibitem{deepseekmath} Z. Shao et al. \emph{DeepSeekMath}. arXiv:2402.03300, 2024. \url{https://arxiv.org/abs/2402.03300}
+\bibitem{dapo} Q. Yu et al. \emph{DAPO}. arXiv:2503.14476, 2025. \url{https://arxiv.org/abs/2503.14476}
+\bibitem{gsm8k} OpenAI. \emph{GSM8K dataset card}. \url{https://huggingface.co/datasets/openai/gsm8k}
+\end{thebibliography}
+
+\end{document}

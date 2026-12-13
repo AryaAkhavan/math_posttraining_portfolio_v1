@@ -1,6 +1,7 @@
 {
-  "status": "authorized_checkpoint_211_resume_pending",
+  "status": "stopped_after_incomplete_checkpoint_246_resume",
   "execution_commit": "71ec16314a3515d10802ec054a96f0144f861aa9",
+  "resume_execution_commit": "00a313fcd726e2094763358ddac537dd6517242a",
   "shared_sft_adapter": {
     "path": "checkpoints/main_sft/final_adapter",
     "expected_digest": "2f1a20b3eb7227434a1893a17208469457c09d0abcaabe043f98fd8ec2b17c8e"
@@ -17,16 +18,17 @@
   },
   "compute": {
     "already_allocated_gpu_seconds": 6659,
-    "comparison_allocated_gpu_seconds": 1400,
-    "cumulative_allocated_gpu_seconds": 8059,
-    "remaining_authorized_gpu_seconds": 6341,
-    "comparison_static_max_gpu_seconds": 7200,
-    "unused_comparison_ceiling_gpu_seconds": 5800,
+    "comparison_allocated_gpu_seconds": 2213,
+    "cumulative_allocated_gpu_seconds": 8872,
+    "remaining_authorized_gpu_seconds": 12728,
+    "comparison_static_max_gpu_seconds": 14400,
+    "unused_comparison_ceiling_gpu_seconds": 12187,
     "phase_max_minutes": {
-      "main_grpo": 25,
-      "main_continued_sft": 25,
-      "main_grpo_eval": 35,
-      "main_continued_sft_eval": 35
+      "main_grpo_original_attempt": 25,
+      "main_grpo_resume_attempt": 15,
+      "main_continued_sft": 45,
+      "main_grpo_eval": 60,
+      "main_continued_sft_eval": 60
     }
   },
   "operational_screen": {
@@ -60,6 +62,19 @@
       "final_adapter_present": false,
       "stopping_reason": "scheduler deadline guard stopped before 256 updates"
     },
+    "main_grpo_resume": {
+      "job_id": "8751349",
+      "slurm_state": "FAILED",
+      "artifact_status": "INCOMPLETE",
+      "allocated_gpu_seconds": 813,
+      "queue_wait_seconds": 20,
+      "resumed_from_update": 211,
+      "completed_updates": 246,
+      "configured_updates": 256,
+      "recovery_state_complete": true,
+      "final_adapter_present": false,
+      "stopping_reason": "15-minute scheduler deadline guard stopped before 256 updates"
+    },
     "main_continued_sft": {
       "status": "not_run_blocked_by_incomplete_main_grpo"
     },
@@ -72,15 +87,13 @@
   },
   "next_decision": {
     "automatic_retry_authorized": false,
-    "resume_checkpoint": "checkpoints/main_grpo/checkpoint-211",
-    "resume_ceiling_minutes": 15,
-    "continued_sft_ceiling_minutes": 45,
-    "evaluation_ceiling_minutes_per_endpoint": 60,
-    "future_worst_case_gpu_seconds": 10800,
+    "resume_attempt_completed": true,
+    "resume_attempt_status": "INCOMPLETE",
+    "latest_recovery_checkpoint": "checkpoints/main_grpo_resume/checkpoint-246",
+    "remaining_configured_updates": 10,
+    "additional_gpu_work_requires_new_explicit_instruction": true,
     "authorized_cumulative_cap_gpu_seconds": 21600,
     "authorized_comparison_cap_gpu_seconds": 14400,
-    "project_worst_case_gpu_seconds": 18859,
-    "comparison_worst_case_gpu_seconds": 12200,
     "scientific_settings_changed": false
   }
 }

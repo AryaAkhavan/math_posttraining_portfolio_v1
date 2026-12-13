@@ -130,8 +130,9 @@
     "peak_allocated_gpu_bytes": 3507147776
   },
   "authorized_comparison_attempt": {
-    "status": "stopped_after_incomplete_main_grpo",
+    "status": "stopped_after_incomplete_main_grpo_resume",
     "execution_commit": "71ec16314a3515d10802ec054a96f0144f861aa9",
+    "resume_execution_commit": "00a313fcd726e2094763358ddac537dd6517242a",
     "main_grpo": {
       "job_id": "8728865",
       "slurm_state": "FAILED",
@@ -155,6 +156,34 @@
       "recovery_state_complete": true,
       "endpoint_evaluated": false
     },
+    "main_grpo_resume": {
+      "job_id": "8751349",
+      "slurm_state": "FAILED",
+      "artifact_status": "INCOMPLETE",
+      "resumed_from_update": 211,
+      "completed_updates": 246,
+      "configured_updates": 256,
+      "allocated_gpu_seconds": 813,
+      "queue_wait_seconds": 20,
+      "training_seconds": 711.4642695560469,
+      "mixed_reward_groups_this_allocation": 16,
+      "nonzero_gradient_updates_this_allocation": 16,
+      "resume_fidelity_verified": true,
+      "adapter_changed": true,
+      "frozen_base_probe_unchanged": true,
+      "recovery_state_complete": true,
+      "endpoint_evaluated": false
+    },
+    "combined_partial_grpo": {
+      "completed_updates": 246,
+      "configured_updates": 256,
+      "mixed_reward_groups": 120,
+      "all_correct_groups": 109,
+      "all_incorrect_groups": 17,
+      "nonzero_gradient_updates": 120,
+      "zero_gradient_updates": 126,
+      "allocated_gpu_seconds": 2213
+    },
     "main_continued_sft": "not run",
     "main_grpo_endpoint": "not run",
     "continued_sft_endpoint": "not run",
@@ -163,10 +192,11 @@
   "gpu_budget": {
     "stage1_gpu_seconds": 1955,
     "followup_gpu_seconds": 4704,
-    "comparison_attempt_gpu_seconds": 1400,
-    "cumulative_gpu_seconds": 8059,
-    "cumulative_gpu_hours": 2.2386111111,
-    "remaining_gpu_seconds": 6341,
-    "hard_limit_gpu_seconds": 14400
+    "comparison_attempt_gpu_seconds": 2213,
+    "cumulative_gpu_seconds": 8872,
+    "cumulative_gpu_hours": 2.4644444444,
+    "remaining_gpu_seconds": 12728,
+    "hard_limit_gpu_seconds": 21600,
+    "comparison_limit_gpu_seconds": 14400
   }
 }

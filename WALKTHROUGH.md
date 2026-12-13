@@ -92,3 +92,12 @@ then restores checkpoint RNG before row 211 is generated. An `on_train_begin`
 assertion checks both global step 211 and the audited checkpoint adapter digest.
 New reward records must cover fixed call indices 211–255. Recovery output is
 separate, so the original incomplete records remain immutable.
+
+The preflight and live assertions passed, but the 15-minute resume completed
+only call indices 211–245. The tail's 35 updates averaged 19.89 seconds after
+warmup and included a 51.56-second maximum, so the full-allocation guard saved
+checkpoint 246 before the remaining ten updates. Sixteen mixed resumed groups
+produced sixteen nonzero-gradient updates; nineteen uniform groups produced
+zero gradients. Because the output is still `INCOMPLETE`, neither this adapter
+nor checkpoint 246 enters endpoint evaluation. The no-chaining rule also means
+the authorized fresh-run alternative was not submitted after the resume.

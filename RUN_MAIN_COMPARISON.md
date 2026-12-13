@@ -1,6 +1,6 @@
 # Executing the prepared main comparison
 
-Status: **checkpoint-211 resume authorized, pending CPU preflight**. Execution commit `71ec16314a3515d10802ec054a96f0144f861aa9` produced a recoverable 211/256-update checkpoint in failed job `8728865`. The authorized recovery uses one 15-minute resume allocation. A failed or incomplete resume stops the sequence and is never chained into a fresh retry.
+Status: **stopped after an incomplete checkpoint-211 resume**. Resume execution commit `00a313fcd726e2094763358ddac537dd6517242a` passed all 61 pinned tests and the real checkpoint preflight. Job `8751349` then faithfully resumed at update 211 but its 15-minute allocation stopped at 246/256. The fresh 45-minute alternative was not triggered, and no later phase was submitted.
 
 ## Fixed boundary
 
@@ -12,7 +12,7 @@ Status: **checkpoint-211 resume authorized, pending CPU preflight**. Execution c
 - Every job verifies the recorded input hashes and actual single NVIDIA L40S before model work. Training jobs also verify the shared source-adapter digest before optimization.
 - Scheduler start/end timestamps define the deadline, so common setup, loading, training, saving, and cleanup share the allocation. A partial training or evaluation is marked `INCOMPLETE`, retained, and never promoted to an endpoint.
 
-The revised cumulative development ceiling is 360 one-GPU minutes and the comparison ceiling is 240 minutes, both counting the failed 1,400-second allocation. The remaining sequence has a static maximum of 180 minutes: 15 for the resume, 45 for continued SFT, and 60 for each endpoint. From 8,059 recorded seconds, the project worst case is 18,859/21,600 seconds; the comparison worst case is 12,200/14,400 seconds.
+The cumulative development ceiling is 360 one-GPU minutes and the comparison ceiling is 240 minutes. The two GRPO allocations used 2,213 seconds; total project use is 8,872/21,600 seconds. Budget remains, but the explicit no-chaining rule blocks further work after the submitted resume failed.
 
 ## Measured stop boundary
 
@@ -23,7 +23,7 @@ The revised cumulative development ceiling is 360 one-GPU minutes and the compar
 - Gate: `scripts/validate_phase_output.py --phase main_grpo` exits 1 with `training artifact is not complete: INCOMPLETE`.
 - Blocked phases: continued SFT, GRPO endpoint evaluation, and continued-SFT endpoint evaluation were not submitted.
 
-Until recovery and both evaluations complete, the direct primary contrast remains unavailable. The original 242/256 and main-SFT 204/256 results remain immutable.
+Checkpoint-211 resume job `8751349` waited 20 seconds and allocated 813 one-L40S seconds. It began with the exact expected adapter digest and global step, restored optimizer/scheduler/RNG state, and processed fixed call indices 211–245. Its guard saved complete recovery state at checkpoint 246, wrote an incomplete adapter, and exited nonzero. The validator rejected it. The direct primary contrast remains unavailable; the original 242/256 and main-SFT 204/256 results remain immutable.
 
 ## Authorized resume preflight
 
@@ -31,9 +31,9 @@ Until recovery and both evaluations complete, the direct primary contrast remain
 
 Pinned Transformers restores the PEFT adapter before `on_train_begin`, then restores optimizer and scheduler state. With `ignore_data_skip=False`, it fast-forwards 211 batches and restores RNG state immediately before the next batch. `shuffle_dataset=False`, `num_iterations=1`, and accumulation 1 make one skipped batch exactly one fixed prompt group. The resumed reward audit must begin at call index 211 and end at 255.
 
-The resume writes to `checkpoints/main_grpo_resume`, preserving every original incomplete artifact under `checkpoints/main_grpo`. Continued SFT targets the sum of the original GRPO and successful-resume allocation seconds; endpoint evaluation loads only the completed resumed adapter.
+The resume writes to `checkpoints/main_grpo_resume`, preserving every original incomplete artifact under `checkpoints/main_grpo`. Because it did not finish, continued SFT never received a compute target and endpoint evaluation never loaded the incomplete adapter.
 
-## Sequential commands
+## Frozen sequential commands
 
 Adapt account, partition, and scratch values to the cluster. Submit only one project job at a time.
 
@@ -127,6 +127,6 @@ export MAIN_CONTINUED_SFT_EVAL_SECONDS=$(
 .venv/bin/python scripts/build_report_assets.py
 ```
 
-If a newly authorized execution eventually completes every phase, the primary result is `main_grpo_minus_continued_sft`: its paired percentage-point difference, wins/losses/ties, and seeded 10,000-resample fixed-question interval. Report continuation training costs separately from endpoint-evaluation costs. Do not infer the direct contrast from separate intervals, call equal update counts compute matching, or interpret a single training seed as seed-to-seed uncertainty.
+If a separately authorized execution eventually completes every phase, the primary result is `main_grpo_minus_continued_sft`: its paired percentage-point difference, wins/losses/ties, and seeded 10,000-resample fixed-question interval. Report continuation training costs separately from endpoint-evaluation costs. Do not infer the direct contrast from separate intervals, call equal update counts compute matching, or interpret a single training seed as seed-to-seed uncertainty.
 
-If the resume fails or is incomplete, record its allocation and stop. The separately authorized fresh 45-minute alternative applies only when faithful resume cannot be supported at preflight; it is not a fallback after a submitted resume fails.
+The resume failed incomplete, its allocation is recorded, and this procedure is stopped. Checkpoint 246 is recoverable, but using it requires a new explicit instruction; no retry is queued.
