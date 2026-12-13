@@ -1,0 +1,2824 @@
+{
+  "continued_sft_example_reconciliation": {
+    "actual_examples_consumed": 8401,
+    "complete_epochs": 1,
+    "dataset_examples": 7217,
+    "examples_in_final_update_of_complete_epoch": 1,
+    "examples_in_partial_epoch": 1184,
+    "gradient_accumulation_steps": 16,
+    "historical_summary_field": 8416,
+    "naive_overcount": 15,
+    "naive_updates_times_accumulation": 8416,
+    "optimizer_updates": 526,
+    "optimizer_updates_per_complete_epoch": 452,
+    "per_device_train_batch_size": 1,
+    "reconciled_epoch": 1.1640570874324512,
+    "recorded_epoch_minus_reconciled_epoch": 0.0,
+    "repeated_examples_in_second_epoch": 1184,
+    "trainer_recorded_epoch": 1.1640570874324512,
+    "updates_in_partial_epoch": 74
+  },
+  "endpoint_style": {
+    "continued_sft": {
+      "character_lengths": {
+        "count": 256,
+        "maximum": 1328,
+        "mean": 225.5546875,
+        "median": 203.5,
+        "minimum": 54,
+        "p25": 143.75,
+        "p75": 278.75,
+        "p90": 356.5,
+        "p95": 446.75,
+        "p99": 564.6999999999999
+      },
+      "contains_boxed_answer": 256,
+      "contains_code_fence": 0,
+      "contains_equals_sign": 255,
+      "examples": 256,
+      "line_counts": {
+        "count": 256,
+        "maximum": 15,
+        "mean": 4.515625,
+        "median": 4.0,
+        "minimum": 2,
+        "p25": 3.0,
+        "p75": 5.0,
+        "p90": 7.0,
+        "p95": 7.0,
+        "p99": 9.0
+      },
+      "token_lengths": {
+        "count": 256,
+        "maximum": 548,
+        "mean": 87.3359375,
+        "median": 80.5,
+        "minimum": 28,
+        "p25": 59.0,
+        "p75": 106.0,
+        "p90": 131.0,
+        "p95": 152.0,
+        "p99": 217.34999999999997
+      }
+    },
+    "main_grpo": {
+      "character_lengths": {
+        "count": 256,
+        "maximum": 537,
+        "mean": 206.4453125,
+        "median": 190.0,
+        "minimum": 42,
+        "p25": 135.0,
+        "p75": 269.0,
+        "p90": 333.5,
+        "p95": 408.75,
+        "p99": 501.34999999999974
+      },
+      "contains_boxed_answer": 256,
+      "contains_code_fence": 0,
+      "contains_equals_sign": 254,
+      "examples": 256,
+      "line_counts": {
+        "count": 256,
+        "maximum": 12,
+        "mean": 4.56640625,
+        "median": 4.0,
+        "minimum": 2,
+        "p25": 3.0,
+        "p75": 5.0,
+        "p90": 7.0,
+        "p95": 8.0,
+        "p99": 9.449999999999989
+      },
+      "token_lengths": {
+        "count": 256,
+        "maximum": 212,
+        "mean": 82.0078125,
+        "median": 77.5,
+        "minimum": 21,
+        "p25": 55.0,
+        "p75": 103.0,
+        "p90": 126.5,
+        "p95": 140.5,
+        "p99": 187.0
+      }
+    },
+    "original": {
+      "character_lengths": {
+        "count": 256,
+        "maximum": 2785,
+        "mean": 1074.36328125,
+        "median": 1002.0,
+        "minimum": 536,
+        "p25": 820.0,
+        "p75": 1225.5,
+        "p90": 1502.5,
+        "p95": 1821.5,
+        "p99": 2116.35
+      },
+      "contains_boxed_answer": 256,
+      "contains_code_fence": 120,
+      "contains_equals_sign": 255,
+      "examples": 256,
+      "line_counts": {
+        "count": 256,
+        "maximum": 80,
+        "mean": 28.93359375,
+        "median": 27.0,
+        "minimum": 9,
+        "p25": 18.0,
+        "p75": 35.0,
+        "p90": 45.0,
+        "p95": 55.25,
+        "p99": 68.44999999999999
+      },
+      "token_lengths": {
+        "count": 256,
+        "maximum": 780,
+        "mean": 313.875,
+        "median": 292.0,
+        "minimum": 159,
+        "p25": 227.75,
+        "p75": 369.25,
+        "p90": 464.5,
+        "p95": 548.25,
+        "p99": 627.4999999999999
+      }
+    },
+    "shared_sft": {
+      "character_lengths": {
+        "count": 256,
+        "maximum": 801,
+        "mean": 206.3984375,
+        "median": 188.0,
+        "minimum": 39,
+        "p25": 134.75,
+        "p75": 265.0,
+        "p90": 333.5,
+        "p95": 404.0,
+        "p99": 510.74999999999983
+      },
+      "contains_boxed_answer": 256,
+      "contains_code_fence": 0,
+      "contains_equals_sign": 254,
+      "examples": 256,
+      "line_counts": {
+        "count": 256,
+        "maximum": 14,
+        "mean": 4.55859375,
+        "median": 4.0,
+        "minimum": 2,
+        "p25": 3.0,
+        "p75": 5.0,
+        "p90": 7.0,
+        "p95": 8.0,
+        "p99": 9.0
+      },
+      "token_lengths": {
+        "count": 256,
+        "maximum": 279,
+        "mean": 82.515625,
+        "median": 75.0,
+        "minimum": 21,
+        "p25": 55.0,
+        "p75": 101.25,
+        "p90": 129.5,
+        "p95": 147.25,
+        "p99": 206.4999999999999
+      }
+    }
+  },
+  "endpoint_transitions": {
+    "continuation_disagreements": {
+      "continued_sft_preserves_shared_sft_correct": 2,
+      "continued_sft_repairs_shared_sft_errors": 15,
+      "continued_sft_win_ids": [
+        "gsm8k-main-train-04621-200bb1e39f2b",
+        "gsm8k-main-train-05319-d7f1eb0997ff",
+        "gsm8k-main-train-03765-d03c2d04fcfc",
+        "gsm8k-main-train-06075-d07f6e690fc8",
+        "gsm8k-main-train-04450-6aa616001592",
+        "gsm8k-main-train-07359-99fbab655455",
+        "gsm8k-main-train-00571-91d79f7903d9",
+        "gsm8k-main-train-03715-12cf258b169c",
+        "gsm8k-main-train-01912-ef8413e1c736",
+        "gsm8k-main-train-05879-ace6e9d221e7",
+        "gsm8k-main-train-02155-4ae8ddc529f6",
+        "gsm8k-main-train-05794-ec85c5e5306d",
+        "gsm8k-main-train-02655-66f29761ddff",
+        "gsm8k-main-train-03709-661dae2689c2",
+        "gsm8k-main-train-05619-ff822ff2e4af",
+        "gsm8k-main-train-06475-5cb9375e3e0c",
+        "gsm8k-main-train-00788-29f4dc098c01"
+      ],
+      "continued_sft_wins": 17,
+      "count": 33,
+      "four_endpoint_outcomes": [
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "540",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-02446-82d30c4ec37f",
+          "main_grpo": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "270",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "270",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "270",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "3204",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-03714-420ef4bb01a9",
+          "main_grpo": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "3214",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "3214",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "3214",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "72",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-04621-200bb1e39f2b",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "324",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "60",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "312",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "32",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-05319-d7f1eb0997ff",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "40",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "32",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "40",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "110",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-03765-d03c2d04fcfc",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "60",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "110",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "60",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "4",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-06104-499bf6202418",
+          "main_grpo": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "7",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "7",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "7",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "2240",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-06075-d07f6e690fc8",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "1120",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "2240",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "1120",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "360",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-04450-6aa616001592",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "1320",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "360",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "240",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "128",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-02596-220d7687628a",
+          "main_grpo": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "248",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "248",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "248",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "20",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-07359-99fbab655455",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "40",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "20",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "35",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "27",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-00571-91d79f7903d9",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "29",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "31",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "29",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "115",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-03715-12cf258b169c",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "870",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "95",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "540",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "4",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-05527-35eaa448b830",
+          "main_grpo": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "6",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "5",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "4",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "240",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-01912-ef8413e1c736",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "750",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "240",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "750",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "10",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-05879-ace6e9d221e7",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "40",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "10",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "40",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "300",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-05080-064789c98da5",
+          "main_grpo": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "375",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "375",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "375",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "3072",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-02374-75df58a66d76",
+          "main_grpo": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "31840",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "31840",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "31840",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "7",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-02155-4ae8ddc529f6",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "13",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "7",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "13",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "45",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-03852-2a613de10fee",
+          "main_grpo": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "120",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "120",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "120",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "0",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-03532-4b09e1e99586",
+          "main_grpo": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "10",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "10",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "10",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "122",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-00860-17ad5f3a9110",
+          "main_grpo": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "130",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "130",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "130",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "106",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-00355-a77919f37030",
+          "main_grpo": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "66",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "66",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "66",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "26",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-04030-b263f89786db",
+          "main_grpo": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "24",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "24",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "22",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "65",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-05794-ec85c5e5306d",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "35",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "-125",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "35",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "50",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-02655-66f29761ddff",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "27",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "50",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "27",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "189",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-03709-661dae2689c2",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "214",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "189",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "219",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "142",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-05619-ff822ff2e4af",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": false,
+            "parsed_answer": null,
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "142",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "142",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "850",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-05918-fa4322a1f919",
+          "main_grpo": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "1400",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "1400",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "1250",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "10",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-00391-739803e77cce",
+          "main_grpo": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "14",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "14",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "14",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "8",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-06475-5cb9375e3e0c",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "24",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "8",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "24",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "8",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-00788-29f4dc098c01",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "800",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "8",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "8",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "72",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-00370-9c40d75ff316",
+          "main_grpo": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "64",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "64",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "84",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "1122/5",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-02317-195035589c97",
+          "main_grpo": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "144",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "144",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "144",
+            "technical_failure": false,
+            "truncated": false
+          }
+        }
+      ],
+      "grpo_preserves_shared_sft_correct": 12,
+      "grpo_repairs_shared_sft_errors": 4,
+      "grpo_win_ids": [
+        "gsm8k-main-train-02446-82d30c4ec37f",
+        "gsm8k-main-train-03714-420ef4bb01a9",
+        "gsm8k-main-train-06104-499bf6202418",
+        "gsm8k-main-train-02596-220d7687628a",
+        "gsm8k-main-train-05527-35eaa448b830",
+        "gsm8k-main-train-05080-064789c98da5",
+        "gsm8k-main-train-02374-75df58a66d76",
+        "gsm8k-main-train-03852-2a613de10fee",
+        "gsm8k-main-train-03532-4b09e1e99586",
+        "gsm8k-main-train-00860-17ad5f3a9110",
+        "gsm8k-main-train-00355-a77919f37030",
+        "gsm8k-main-train-04030-b263f89786db",
+        "gsm8k-main-train-05918-fa4322a1f919",
+        "gsm8k-main-train-00391-739803e77cce",
+        "gsm8k-main-train-00370-9c40d75ff316",
+        "gsm8k-main-train-02317-195035589c97"
+      ],
+      "grpo_wins": 16,
+      "ids": [
+        "gsm8k-main-train-02446-82d30c4ec37f",
+        "gsm8k-main-train-03714-420ef4bb01a9",
+        "gsm8k-main-train-04621-200bb1e39f2b",
+        "gsm8k-main-train-05319-d7f1eb0997ff",
+        "gsm8k-main-train-03765-d03c2d04fcfc",
+        "gsm8k-main-train-06104-499bf6202418",
+        "gsm8k-main-train-06075-d07f6e690fc8",
+        "gsm8k-main-train-04450-6aa616001592",
+        "gsm8k-main-train-02596-220d7687628a",
+        "gsm8k-main-train-07359-99fbab655455",
+        "gsm8k-main-train-00571-91d79f7903d9",
+        "gsm8k-main-train-03715-12cf258b169c",
+        "gsm8k-main-train-05527-35eaa448b830",
+        "gsm8k-main-train-01912-ef8413e1c736",
+        "gsm8k-main-train-05879-ace6e9d221e7",
+        "gsm8k-main-train-05080-064789c98da5",
+        "gsm8k-main-train-02374-75df58a66d76",
+        "gsm8k-main-train-02155-4ae8ddc529f6",
+        "gsm8k-main-train-03852-2a613de10fee",
+        "gsm8k-main-train-03532-4b09e1e99586",
+        "gsm8k-main-train-00860-17ad5f3a9110",
+        "gsm8k-main-train-00355-a77919f37030",
+        "gsm8k-main-train-04030-b263f89786db",
+        "gsm8k-main-train-05794-ec85c5e5306d",
+        "gsm8k-main-train-02655-66f29761ddff",
+        "gsm8k-main-train-03709-661dae2689c2",
+        "gsm8k-main-train-05619-ff822ff2e4af",
+        "gsm8k-main-train-05918-fa4322a1f919",
+        "gsm8k-main-train-00391-739803e77cce",
+        "gsm8k-main-train-06475-5cb9375e3e0c",
+        "gsm8k-main-train-00788-29f4dc098c01",
+        "gsm8k-main-train-00370-9c40d75ff316",
+        "gsm8k-main-train-02317-195035589c97"
+      ]
+    },
+    "original_correct_shared_sft_wrong": {
+      "count": 43,
+      "four_endpoint_outcomes": [
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "51/2",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-04864-61adc03115b0",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "51/2",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "48",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "51/2",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "162",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-06167-764ea4ce04bc",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "324",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "436",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "324",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "49",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-06772-df7b7d12cfe8",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "27",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "17",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "27",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "330",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-01181-4edff2051563",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "330",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "660",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "330",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "3",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-02116-f77233f8f2c1",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "5",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "4",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "5",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "320",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-02834-a4b320b6b106",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "320",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "480",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "240",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "9",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-00390-d721e3c2272a",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "14",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "27",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "14",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "32",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-05319-d7f1eb0997ff",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "40",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "32",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "40",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "35",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-00777-caedf75951e5",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "35",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "50",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "35",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "110",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-03765-d03c2d04fcfc",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "60",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "110",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "60",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "540",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-02409-9dd915a3ff83",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "364",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "396",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "364",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "256",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-03986-4d58171b104b",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "576",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "288",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "576",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "8",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-00505-dbcd72a02bff",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "8",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "9",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "8",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "-8",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-05195-d11b0fdcf066",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "-8",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "1",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "-8",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "32",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-03273-79d5ea091ab5",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "800",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "500",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "21600",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "7",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-00439-74c5a94794aa",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "7",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "21",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "7",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "200",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-06331-b73bbcbafe1d",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "200",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "50",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "200",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "2240",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-06075-d07f6e690fc8",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "1120",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "2240",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "1120",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "360",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-04450-6aa616001592",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "1320",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "360",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "240",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "20",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-07359-99fbab655455",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "40",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "20",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "35",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "135",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-01723-09dbb7e471be",
+          "main_grpo": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "135",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "135",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "90",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "417/50",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-01578-b84ae40bbfc0",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "367/50",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "45",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "367/50",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "20",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-05423-e1afec96c145",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "20",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "24",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "20",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "240",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-01912-ef8413e1c736",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "750",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "240",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "750",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "10",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-05879-ace6e9d221e7",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "40",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "10",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "40",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "70",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-06487-9eb87799d00e",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "70",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "65",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "70",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "7",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-02155-4ae8ddc529f6",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "13",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "7",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "13",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "26",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-04030-b263f89786db",
+          "main_grpo": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "24",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "24",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "22",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "48",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-01246-5c713483b3b2",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "552",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "8",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "552",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "50",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-02655-66f29761ddff",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "27",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "50",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "27",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "189",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-03709-661dae2689c2",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "214",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "189",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "219",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "71",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-02713-28192d214023",
+          "main_grpo": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "71",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "71",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "47",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "47",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-04240-dc664261ae6f",
+          "main_grpo": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "47",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "47",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "75",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "850",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-05918-fa4322a1f919",
+          "main_grpo": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "1400",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "1400",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "1250",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "4",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-01223-272ce0b1ab8f",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "8",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "6",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "8",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "8",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-06475-5cb9375e3e0c",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "24",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "8",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "24",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "72",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-00370-9c40d75ff316",
+          "main_grpo": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "64",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "64",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "84",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "-20",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-01108-2d48c589b6ad",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "20",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "30",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "-20",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "56",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-04504-59d47a23d727",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "96",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "88",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "96",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "4",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-04419-9024784e21f6",
+          "main_grpo": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "4",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "4",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "13",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "44",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-04747-3c9bff145f63",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "82",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "36",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "82",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "120",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-01923-d52fea1a7ac2",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "120",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "125",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "120",
+            "technical_failure": false,
+            "truncated": false
+          }
+        },
+        {
+          "continued_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "34",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "id": "gsm8k-main-train-04844-3034336136ee",
+          "main_grpo": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "44",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "original": {
+            "correct": true,
+            "format_valid": true,
+            "parsed_answer": "49",
+            "technical_failure": false,
+            "truncated": false
+          },
+          "shared_sft": {
+            "correct": false,
+            "format_valid": true,
+            "parsed_answer": "44",
+            "technical_failure": false,
+            "truncated": false
+          }
+        }
+      ],
+      "ids": [
+        "gsm8k-main-train-04864-61adc03115b0",
+        "gsm8k-main-train-06167-764ea4ce04bc",
+        "gsm8k-main-train-06772-df7b7d12cfe8",
+        "gsm8k-main-train-01181-4edff2051563",
+        "gsm8k-main-train-02116-f77233f8f2c1",
+        "gsm8k-main-train-02834-a4b320b6b106",
+        "gsm8k-main-train-00390-d721e3c2272a",
+        "gsm8k-main-train-05319-d7f1eb0997ff",
+        "gsm8k-main-train-00777-caedf75951e5",
+        "gsm8k-main-train-03765-d03c2d04fcfc",
+        "gsm8k-main-train-02409-9dd915a3ff83",
+        "gsm8k-main-train-03986-4d58171b104b",
+        "gsm8k-main-train-00505-dbcd72a02bff",
+        "gsm8k-main-train-05195-d11b0fdcf066",
+        "gsm8k-main-train-03273-79d5ea091ab5",
+        "gsm8k-main-train-00439-74c5a94794aa",
+        "gsm8k-main-train-06331-b73bbcbafe1d",
+        "gsm8k-main-train-06075-d07f6e690fc8",
+        "gsm8k-main-train-04450-6aa616001592",
+        "gsm8k-main-train-07359-99fbab655455",
+        "gsm8k-main-train-01723-09dbb7e471be",
+        "gsm8k-main-train-01578-b84ae40bbfc0",
+        "gsm8k-main-train-05423-e1afec96c145",
+        "gsm8k-main-train-01912-ef8413e1c736",
+        "gsm8k-main-train-05879-ace6e9d221e7",
+        "gsm8k-main-train-06487-9eb87799d00e",
+        "gsm8k-main-train-02155-4ae8ddc529f6",
+        "gsm8k-main-train-04030-b263f89786db",
+        "gsm8k-main-train-01246-5c713483b3b2",
+        "gsm8k-main-train-02655-66f29761ddff",
+        "gsm8k-main-train-03709-661dae2689c2",
+        "gsm8k-main-train-02713-28192d214023",
+        "gsm8k-main-train-04240-dc664261ae6f",
+        "gsm8k-main-train-05918-fa4322a1f919",
+        "gsm8k-main-train-01223-272ce0b1ab8f",
+        "gsm8k-main-train-06475-5cb9375e3e0c",
+        "gsm8k-main-train-00370-9c40d75ff316",
+        "gsm8k-main-train-01108-2d48c589b6ad",
+        "gsm8k-main-train-04504-59d47a23d727",
+        "gsm8k-main-train-04419-9024784e21f6",
+        "gsm8k-main-train-04747-3c9bff145f63",
+        "gsm8k-main-train-01923-d52fea1a7ac2",
+        "gsm8k-main-train-04844-3034336136ee"
+      ]
+    }
+  },
+  "frozen_comparison_config_changed": false,
+  "generation_or_training_performed": false,
+  "official_test_split_accessed": false,
+  "sft_target_audit": {
+    "chat_template": {
+      "padding_and_eos_ids_are_distinct": true,
+      "prompt_prefix_mismatch_examples": 0,
+      "prompt_tokens_dropped_at_boundary": {
+        "count": 7217,
+        "maximum": 0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0,
+        "p25": 0.0,
+        "p75": 0.0,
+        "p90": 0.0,
+        "p95": 0.0,
+        "p99": 0.0
+      },
+      "tokenizer_eos_token": "<|im_end|>",
+      "tokenizer_eos_token_id": 151645,
+      "tokenizer_pad_token": "<|endoftext|>",
+      "tokenizer_pad_token_id": 151643
+    },
+    "completion_only_targets": {
+      "assistant_content_token_lengths": {
+        "count": 7217,
+        "maximum": 343,
+        "mean": 92.272273797977,
+        "median": 83.0,
+        "minimum": 25,
+        "p25": 62.0,
+        "p75": 114.0,
+        "p90": 148.0,
+        "p95": 174.0,
+        "p99": 218.0
+      },
+      "completion_eos_missing": 0,
+      "completion_eos_removed_by_truncation": 0,
+      "completion_targets_truncated": 0,
+      "full_sequence_token_lengths": {
+        "count": 7217,
+        "maximum": 524,
+        "mean": 231.94291256754883,
+        "median": 221.0,
+        "minimum": 127,
+        "p25": 191.0,
+        "p75": 263.0,
+        "p90": 308.0,
+        "p95": 339.0,
+        "p99": 395.84000000000015
+      },
+      "fully_masked_examples_after_truncation": 0,
+      "main_sft_first_2048_supervised_completion_token_lengths": {
+        "count": 2048,
+        "maximum": 345,
+        "mean": 93.07763671875,
+        "median": 84.0,
+        "minimum": 29,
+        "p25": 63.0,
+        "p75": 114.0,
+        "p90": 148.0,
+        "p95": 171.64999999999986,
+        "p99": 227.58999999999992
+      },
+      "max_length": 1536,
+      "sequences_exceeding_max_length": 0,
+      "supervised_completion_token_lengths": {
+        "count": 7217,
+        "maximum": 345,
+        "mean": 94.272273797977,
+        "median": 85.0,
+        "minimum": 27,
+        "p25": 64.0,
+        "p75": 116.0,
+        "p90": 150.0,
+        "p95": 176.0,
+        "p99": 220.0
+      },
+      "tokens_after_last_completion_eos": {
+        "count": 7217,
+        "maximum": 1,
+        "mean": 1.0,
+        "median": 1.0,
+        "minimum": 1,
+        "p25": 1.0,
+        "p75": 1.0,
+        "p90": 1.0,
+        "p95": 1.0,
+        "p99": 1.0
+      }
+    },
+    "dataset_examples": 7217,
+    "ordered_payload_mismatches": 0,
+    "ordered_rows_are_exact_permutation": true,
+    "prompt_construction_mismatches": 0,
+    "target_construction_mismatches": 0,
+    "target_style": {
+      "character_lengths": {
+        "count": 7217,
+        "maximum": 1072,
+        "mean": 250.62657613967022,
+        "median": 223.0,
+        "minimum": 45,
+        "p25": 154.0,
+        "p75": 317.0,
+        "p90": 424.40000000000055,
+        "p95": 502.1999999999998,
+        "p99": 682.6800000000003
+      },
+      "contains_boxed_answer": 7217,
+      "contains_code_fence": 0,
+      "contains_equals_sign": 7184,
+      "examples": 7217,
+      "line_counts": {
+        "count": 7217,
+        "maximum": 10,
+        "mean": 4.57461549120133,
+        "median": 4.0,
+        "minimum": 3,
+        "p25": 3.0,
+        "p75": 5.0,
+        "p90": 6.0,
+        "p95": 7.0,
+        "p99": 9.0
+      },
+      "token_lengths": {
+        "count": 7217,
+        "maximum": 343,
+        "mean": 92.272273797977,
+        "median": 83.0,
+        "minimum": 25,
+        "p25": 62.0,
+        "p75": 114.0,
+        "p90": 148.0,
+        "p95": 174.0,
+        "p99": 218.0
+      }
+    }
+  },
+  "status": "CPU_ONLY_POST_HOC_DIAGNOSIS",
+  "tokenizer_source": "checkpoints/main_grpo_resume_246/final_adapter"
+}

@@ -9,6 +9,7 @@ import math
 from pathlib import Path
 import time
 
+from math_posttraining.diagnosis import reconcile_examples_consumed
 from math_posttraining.io import read_json, read_jsonl, write_json
 from math_posttraining.runtime import effective_deadline_epoch
 from math_posttraining.training_audit import (
@@ -230,8 +231,9 @@ def main() -> None:
         torch.as_tensor(prepared["labels"]),
     )
 
-    # Collate unequal lengths so this is a real padding check. ``attention_mask``
-    # identifies padding even though Qwen uses the same token ID for EOS/pad.
+    # Collate unequal lengths so this is a real padding check. The attention
+    # mask, rather than any assumption about special-token IDs, identifies
+    # padding positions whose labels must be ignored.
     collated = trainer.data_collator(prepared_examples)
     if "attention_mask" not in collated:
         raise AssertionError("TRL's SFT collator did not return an attention mask")
@@ -361,6 +363,12 @@ def main() -> None:
     metrics = dict(train_output.metrics)
     if any(isinstance(value, float) and not math.isfinite(value) for value in metrics.values()):
         raise FloatingPointError("training returned a non-finite metric")
+    example_consumption = reconcile_examples_consumed(
+        dataset_examples=len(dataset),
+        per_device_train_batch_size=sft["per_device_train_batch_size"],
+        gradient_accumulation_steps=sft["gradient_accumulation_steps"],
+        optimizer_updates=final_step,
+    )
     summary = {
         "status": completion_status,
         "artifact_label": sft.get("artifact_label", "SFT_SMOKE_TEST_ONLY"),
@@ -395,8 +403,16 @@ def main() -> None:
         "lr_scheduler_type": lr_scheduler_type,
         "warmup_steps": warmup_steps,
         "training_examples_available": len(dataset),
-        "training_examples_consumed": final_step * examples_per_update,
-        "exact_one_epoch": final_step * examples_per_update == len(dataset),
+        "training_examples_consumed": example_consumption[
+            "actual_examples_consumed"
+        ],
+        "training_examples_consumed_naive_upper_bound": (
+            final_step * examples_per_update
+        ),
+        "example_consumption_reconciliation": example_consumption,
+        "exact_one_epoch": (
+            example_consumption["actual_examples_consumed"] == len(dataset)
+        ),
         "training_elapsed_seconds": elapsed,
         "model_and_adapter_load_seconds": model_load_elapsed,
         "optimizer_update_timings": summarize_update_timings(finite_callback.events),

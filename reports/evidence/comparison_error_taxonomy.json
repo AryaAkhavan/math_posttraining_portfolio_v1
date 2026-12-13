@@ -1,0 +1,175 @@
+{
+  "status": "manual_post_hoc_annotation_of_saved_development_outputs",
+  "prespecified_result": false,
+  "individual_answers_used_for_tuning": false,
+  "original_correct_shared_sft_wrong": {
+    "count": 43,
+    "primary_categories_are_mutually_exclusive": true,
+    "categories": {
+      "relation_equation_or_constraint_setup": {
+        "count": 24,
+        "ids": [
+          "gsm8k-main-train-06167-764ea4ce04bc",
+          "gsm8k-main-train-06772-df7b7d12cfe8",
+          "gsm8k-main-train-02116-f77233f8f2c1",
+          "gsm8k-main-train-00390-d721e3c2272a",
+          "gsm8k-main-train-03765-d03c2d04fcfc",
+          "gsm8k-main-train-02409-9dd915a3ff83",
+          "gsm8k-main-train-03986-4d58171b104b",
+          "gsm8k-main-train-00505-dbcd72a02bff",
+          "gsm8k-main-train-03273-79d5ea091ab5",
+          "gsm8k-main-train-00439-74c5a94794aa",
+          "gsm8k-main-train-06331-b73bbcbafe1d",
+          "gsm8k-main-train-04450-6aa616001592",
+          "gsm8k-main-train-01723-09dbb7e471be",
+          "gsm8k-main-train-01578-b84ae40bbfc0",
+          "gsm8k-main-train-01912-ef8413e1c736",
+          "gsm8k-main-train-02155-4ae8ddc529f6",
+          "gsm8k-main-train-04030-b263f89786db",
+          "gsm8k-main-train-01246-5c713483b3b2",
+          "gsm8k-main-train-02655-66f29761ddff",
+          "gsm8k-main-train-01223-272ce0b1ab8f",
+          "gsm8k-main-train-06475-5cb9375e3e0c",
+          "gsm8k-main-train-00370-9c40d75ff316",
+          "gsm8k-main-train-04504-59d47a23d727",
+          "gsm8k-main-train-01923-d52fea1a7ac2"
+        ],
+        "representative_observations": [
+          "The Wendy response read '10 more large glasses' as 10 large glasses rather than 60.",
+          "The Tilly response added profit to revenue instead of subtracting profit to recover cost.",
+          "The equal-weight shipment response added separate light-only and heavy-only capacity maxima instead of enforcing equal quantities under one capacity constraint."
+        ]
+      },
+      "omitted_or_double_counted_entity_quantity_or_unit": {
+        "count": 12,
+        "ids": [
+          "gsm8k-main-train-04864-61adc03115b0",
+          "gsm8k-main-train-01181-4edff2051563",
+          "gsm8k-main-train-02834-a4b320b6b106",
+          "gsm8k-main-train-00777-caedf75951e5",
+          "gsm8k-main-train-05195-d11b0fdcf066",
+          "gsm8k-main-train-06075-d07f6e690fc8",
+          "gsm8k-main-train-07359-99fbab655455",
+          "gsm8k-main-train-05423-e1afec96c145",
+          "gsm8k-main-train-05879-ace6e9d221e7",
+          "gsm8k-main-train-02713-28192d214023",
+          "gsm8k-main-train-04419-9024784e21f6",
+          "gsm8k-main-train-04844-3034336136ee"
+        ],
+        "representative_observations": [
+          "The knitting response omitted the sweater and one sock from every outfit.",
+          "The bodyguard response computed one guard's weekly pay although the prompt specified two.",
+          "The grocery response first converted item counts to costs and then multiplied those results by prices again."
+        ]
+      },
+      "wrong_requested_quantity_or_unjustified_extra_step": {
+        "count": 5,
+        "ids": [
+          "gsm8k-main-train-06487-9eb87799d00e",
+          "gsm8k-main-train-04240-dc664261ae6f",
+          "gsm8k-main-train-05918-fa4322a1f919",
+          "gsm8k-main-train-01108-2d48c589b6ad",
+          "gsm8k-main-train-04747-3c9bff145f63"
+        ],
+        "representative_observations": [
+          "The balloon response explicitly reached the correct 1,400-foot maximum, then invented a 15-minute descent and answered 1,250.",
+          "The age response calculated future ages but the question asked for current ages.",
+          "The card response compared Heike with Anton although the question asked for Ann minus Anton."
+        ]
+      },
+      "arithmetic_after_correct_or_nearly_correct_setup": {
+        "count": 2,
+        "ids": [
+          "gsm8k-main-train-05319-d7f1eb0997ff",
+          "gsm8k-main-train-03709-661dae2689c2"
+        ],
+        "representative_observations": [
+          "The ticket response formed 1000x = 16000 but solved x as 20 rather than 16.",
+          "The sticker response wrote the correct sum 139 + 25 + 25 but evaluated it as 219 rather than 189."
+        ]
+      }
+    },
+    "continuation_repair_counts": {
+      "grpo_correct": 7,
+      "continued_sft_correct": 15,
+      "both_correct": 4,
+      "neither_correct": 25
+    },
+    "format_failures": 0,
+    "truncations": 0
+  },
+  "continuation_disagreements": {
+    "count": 33,
+    "grpo_wins": 16,
+    "continued_sft_wins": 17,
+    "relative_to_shared_sft": {
+      "grpo_repairs_4_shared_sft_errors": [
+        "gsm8k-main-train-05527-35eaa448b830",
+        "gsm8k-main-train-04030-b263f89786db",
+        "gsm8k-main-train-05918-fa4322a1f919",
+        "gsm8k-main-train-00370-9c40d75ff316"
+      ],
+      "grpo_introduces_2_new_errors": [
+        "gsm8k-main-train-05619-ff822ff2e4af",
+        "gsm8k-main-train-00788-29f4dc098c01"
+      ],
+      "grpo_preserves_12_shared_sft_correct_answers": [
+        "gsm8k-main-train-02446-82d30c4ec37f",
+        "gsm8k-main-train-03714-420ef4bb01a9",
+        "gsm8k-main-train-06104-499bf6202418",
+        "gsm8k-main-train-02596-220d7687628a",
+        "gsm8k-main-train-05080-064789c98da5",
+        "gsm8k-main-train-02374-75df58a66d76",
+        "gsm8k-main-train-03852-2a613de10fee",
+        "gsm8k-main-train-03532-4b09e1e99586",
+        "gsm8k-main-train-00860-17ad5f3a9110",
+        "gsm8k-main-train-00355-a77919f37030",
+        "gsm8k-main-train-00391-739803e77cce",
+        "gsm8k-main-train-02317-195035589c97"
+      ],
+      "continued_sft_repairs_15_shared_sft_errors": [
+        "gsm8k-main-train-04621-200bb1e39f2b",
+        "gsm8k-main-train-05319-d7f1eb0997ff",
+        "gsm8k-main-train-03765-d03c2d04fcfc",
+        "gsm8k-main-train-06075-d07f6e690fc8",
+        "gsm8k-main-train-04450-6aa616001592",
+        "gsm8k-main-train-07359-99fbab655455",
+        "gsm8k-main-train-00571-91d79f7903d9",
+        "gsm8k-main-train-03715-12cf258b169c",
+        "gsm8k-main-train-01912-ef8413e1c736",
+        "gsm8k-main-train-05879-ace6e9d221e7",
+        "gsm8k-main-train-02155-4ae8ddc529f6",
+        "gsm8k-main-train-05794-ec85c5e5306d",
+        "gsm8k-main-train-02655-66f29761ddff",
+        "gsm8k-main-train-03709-661dae2689c2",
+        "gsm8k-main-train-06475-5cb9375e3e0c"
+      ],
+      "continued_sft_introduces_12_new_errors": [
+        "gsm8k-main-train-02446-82d30c4ec37f",
+        "gsm8k-main-train-03714-420ef4bb01a9",
+        "gsm8k-main-train-06104-499bf6202418",
+        "gsm8k-main-train-02596-220d7687628a",
+        "gsm8k-main-train-05080-064789c98da5",
+        "gsm8k-main-train-02374-75df58a66d76",
+        "gsm8k-main-train-03852-2a613de10fee",
+        "gsm8k-main-train-03532-4b09e1e99586",
+        "gsm8k-main-train-00860-17ad5f3a9110",
+        "gsm8k-main-train-00355-a77919f37030",
+        "gsm8k-main-train-00391-739803e77cce",
+        "gsm8k-main-train-02317-195035589c97"
+      ],
+      "continued_sft_preserves_2_shared_sft_correct_answers": [
+        "gsm8k-main-train-05619-ff822ff2e4af",
+        "gsm8k-main-train-00788-29f4dc098c01"
+      ]
+    },
+    "representative_repairs": [
+      "Continued SFT restored omitted multiplicities (two bodyguards), part-whole equations (jaguar spots), equal-mixture capacity, profit direction, and cents-to-dollars conversion.",
+      "GRPO repaired four shared-SFT errors involving scaffold spacing, initial versus post-transfer state, maximum elevation, and subgroup-only percentage adjustment."
+    ],
+    "representative_new_errors": [
+      "Continued SFT newly double-counted combined rates, ignored a lottery-ticket cost, inverted 'one-third longer', omitted three scores from a total, reversed debt flows, and repeatedly double-counted restaurant items.",
+      "GRPO introduced one format-invalid symbolic answer (x+142 when coins were irrelevant) and one cents-versus-dollars unit error (800 instead of 8)."
+    ]
+  }
+}

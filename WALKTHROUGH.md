@@ -129,8 +129,14 @@ retry kept learning rate `1e-4`, linear scheduling over the frozen 704-step
 horizon, `warmup_steps=0`, fixed seed-44 order, completion-only masking, batch
 size one, and 16-step gradient accumulation. The Slurm-derived 2,344-second
 compute target stopped the run after optimizer update 526, before the 704-step
-safety ceiling. Thus the trainer consumed `526 × 16 = 8,416` examples, or
-1.164 fixed-order passes. Only 4,358,144 LoRA parameters were trainable; their
+safety ceiling. A later CPU-only reconciliation found that the original
+`526 × 16 = 8,416` metadata calculation was an upper bound, not the exact
+count. The first pass has 451 full 16-example updates and one one-example
+flush; the next 74 updates consume 1,184 rows. The exact total is therefore
+`7,217 + 1,184 = 8,401` examples, or 1.164057 fixed-order passes. The raw run
+summary remains historical evidence, while current reporting records both its
+8,416 field and the 15-example correction. Only 4,358,144 LoRA parameters were
+trainable; their
 digest changed from `2f1a20...` to `e823e8...`, while the frozen base probe was
 identical. The production label audit counted 176 masked prompt tokens, 75
 supervised completion tokens, and 63 collated padding tokens.
@@ -164,6 +170,28 @@ points. This interval captures question sampling variation for the frozen
 models; it does not capture training-seed variation. With one seed and a
 TRAIN-derived development reserve, the proper conclusion is that this run did
 not resolve an advantage for GRPO over comparable-compute continued SFT.
+
+## CPU-only post-hoc diagnosis
+
+The exploratory diagnosis in
+`reports/COMPARISON_CPU_DIAGNOSIS_2026-12-13.md` reads only the preserved data,
+tokenizer, run summaries, and endpoint completions. It does not generate new
+text or inspect the official test split. The audit reconstructs TRL 1.20's
+conversational prompt-completion boundary by separately applying the Qwen chat
+template to the prompt and full conversation, then taking their common token
+prefix. Across all 7,217 SFT rows, the reconstructed prompt boundary matched,
+every label target matched `sft_completion`, EOS was present, no completion
+was truncated, and no example was fully masked.
+
+The saved responses nevertheless show a strong style association: original
+responses had a median 292 generated tokens and 120/256 used code fences,
+whereas shared-SFT responses had a median 75 tokens and no code fences, close
+to the training target median of 83 assistant-content tokens. This establishes
+target-style imitation, not that response length caused the accuracy change.
+The same diagnosis manually classifies the 43 original-correct/shared-SFT-wrong
+cases and all 33 disagreements between the two continuations. Those annotations
+are explicitly post hoc and were not used to tune any model or to revise the
+prespecified comparison.
 
 ## Ownership boundary
 

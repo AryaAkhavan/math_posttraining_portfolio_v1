@@ -37,7 +37,9 @@
       "target_gpu_seconds": 2344,
       "configured_max_steps": 704,
       "completed_updates": 526,
-      "examples_consumed": 8416,
+      "examples_consumed": 8401,
+      "historical_summary_field": 8416,
+      "partial_accumulation_overcount": 15,
       "source_adapter_verified": true,
       "final_adapter_sha256": "e823e86c944eb4f34df657b41314f7ab2e10dc45ca67f8f1e9e6ddd1221b3f6b"
     }
