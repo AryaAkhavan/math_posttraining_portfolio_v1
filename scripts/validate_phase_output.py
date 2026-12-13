@@ -45,6 +45,7 @@ def main() -> None:
         required=True,
         choices=[
             "main_grpo",
+            "main_grpo_resume",
             "main_continued_sft",
             "main_grpo_eval",
             "main_continued_sft_eval",
@@ -52,10 +53,11 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    if args.phase == "main_grpo":
+    if args.phase in {"main_grpo", "main_grpo_resume"}:
+        output_name = "main_grpo_resume" if args.phase == "main_grpo_resume" else "main_grpo"
         validate_training(
-            Path("checkpoints/main_grpo/summary.json"),
-            Path("checkpoints/main_grpo/final_adapter"),
+            Path(f"checkpoints/{output_name}/summary.json"),
+            Path(f"checkpoints/{output_name}/final_adapter"),
             expected_updates=256,
         )
     elif args.phase == "main_continued_sft":

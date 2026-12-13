@@ -47,7 +47,7 @@ The partial run found 104 mixed, 93 all-correct, and 14 all-incorrect groups. Ex
 
 I built and audited the end-to-end development pipeline: immutable TRAIN-only data preparation, stable prompt IDs, strict answer parsing and reward alignment, completion-only LoRA SFT with real checkpoint resumption, exact installed-TRL loss/gradient tests, production GRPO tensor and parameter audits, append-only GPU accounting, paired endpoint analysis, and one-GPU Slurm entry points. I also preserved failed attempts and corrected the masking, cache, BF16 reload, prompt-length, and padded-generation audits without changing the configured training objective.
 
-The original report remains available as [v1 Markdown](reports/Posttraining_Mathematical_Reasoning_Fixed_Compute_2026-12-12_v1.md) and [v1 PDF](reports/Posttraining_Mathematical_Reasoning_Fixed_Compute_2026-12-12_v1.pdf). The stopped execution and any explicitly authorized recovery are documented in [RUN_MAIN_COMPARISON.md](RUN_MAIN_COMPARISON.md); the one-time test protocol remains sealed in [FINAL_TEST_PLAN.md](FINAL_TEST_PLAN.md).
+The original report remains available as [v1 Markdown](reports/Posttraining_Mathematical_Reasoning_Fixed_Compute_2026-12-12_v1.md) and [v1 PDF](reports/Posttraining_Mathematical_Reasoning_Fixed_Compute_2026-12-12_v1.pdf). A checkpoint-211 resume is now explicitly authorized under six cumulative development GPU-hours and four comparison GPU-hours; its executable boundary is documented in [RUN_MAIN_COMPARISON.md](RUN_MAIN_COMPARISON.md). The one-time test protocol remains sealed in [FINAL_TEST_PLAN.md](FINAL_TEST_PLAN.md).
 
 ## Frozen inputs
 

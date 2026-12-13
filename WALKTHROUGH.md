@@ -82,3 +82,13 @@ Both new endpoints reuse the same 256 IDs and evaluator. The evaluator retains p
 Main-GRPO job `8728865` verified the frozen source-adapter digest and data hashes, then ran the real TRL/PEFT path for 211 of 256 updates. Its observed maximum update duration was 51.01 seconds. With 60 seconds reserved to save, the full-allocation guard stopped before starting work that could overrun the Slurm boundary. It wrote a recoverable `checkpoint-211` containing optimizer, scheduler, and RNG state, saved an explicitly incomplete adapter, and raised rather than relabelling 211 updates as the planned arm.
 
 Among those 211 fixed-order groups, 104 were mixed, 93 all-correct, and 14 all-incorrect. Group centering made the 107 uniform groups zero-gradient and the 104 mixed groups nonzero-gradient; the LoRA digest changed while the frozen base probe stayed identical. This is a useful confirmation of the reward-to-gradient path described above, but the phase validator correctly rejects it as an endpoint. Continued SFT and both new evaluations therefore never ran, and no direct GRPO-minus-continued-SFT estimate exists.
+
+The authorized recovery resumes rather than replays those updates. A CPU
+preflight verifies model, optimizer, scheduler, Trainer, and RNG files; matches
+the checkpoint adapter to the preserved incomplete adapter; and validates the
+211 recorded groups against rows 0–210 of the fixed dataset. Transformers loads
+the checkpoint adapter and Trainer state, skips exactly 211 unshuffled batches,
+then restores checkpoint RNG before row 211 is generated. An `on_train_begin`
+assertion checks both global step 211 and the audited checkpoint adapter digest.
+New reward records must cover fixed call indices 211–255. Recovery output is
+separate, so the original incomplete records remain immutable.

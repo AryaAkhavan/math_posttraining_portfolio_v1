@@ -1,6 +1,6 @@
 # Executing the prepared main comparison
 
-Status: **stopped after the first phase**. Execution commit `71ec16314a3515d10802ec054a96f0144f861aa9` passed 58 CPU tests and input/budget admission checks. Main-GRPO job `8728865` then completed 211/256 updates before its full-allocation deadline guard saved a complete recovery checkpoint and marked the arm `INCOMPLETE`. The required phase validator rejected it, so no later comparison job was submitted. The commands below are the frozen procedure that was used; they are not permission to resume or retry.
+Status: **checkpoint-211 resume authorized, pending CPU preflight**. Execution commit `71ec16314a3515d10802ec054a96f0144f861aa9` produced a recoverable 211/256-update checkpoint in failed job `8728865`. The authorized recovery uses one 15-minute resume allocation. A failed or incomplete resume stops the sequence and is never chained into a fresh retry.
 
 ## Fixed boundary
 
@@ -12,7 +12,7 @@ Status: **stopped after the first phase**. Execution commit `71ec16314a3515d1080
 - Every job verifies the recorded input hashes and actual single NVIDIA L40S before model work. Training jobs also verify the shared source-adapter digest before optimization.
 - Scheduler start/end timestamps define the deadline, so common setup, loading, training, saving, and cleanup share the allocation. A partial training or evaluation is marked `INCOMPLETE`, retained, and never promoted to an endpoint.
 
-The attempted sequence had a static maximum of 120 one-GPU minutes: 25 minutes for each continuation and 35 minutes for each endpoint. The first phase allocated 1,400 seconds. Cumulative use is now 8,059 seconds, leaving 6,341 under the 14,400-second ceiling and no outstanding reservation. Failed allocations count, and this one blocks automatic continuation.
+The revised cumulative development ceiling is 360 one-GPU minutes and the comparison ceiling is 240 minutes, both counting the failed 1,400-second allocation. The remaining sequence has a static maximum of 180 minutes: 15 for the resume, 45 for continued SFT, and 60 for each endpoint. From 8,059 recorded seconds, the project worst case is 18,859/21,600 seconds; the comparison worst case is 12,200/14,400 seconds.
 
 ## Measured stop boundary
 
@@ -23,9 +23,17 @@ The attempted sequence had a static maximum of 120 one-GPU minutes: 25 minutes f
 - Gate: `scripts/validate_phase_output.py --phase main_grpo` exits 1 with `training artifact is not complete: INCOMPLETE`.
 - Blocked phases: continued SFT, GRPO endpoint evaluation, and continued-SFT endpoint evaluation were not submitted.
 
-The direct primary contrast is unavailable because there are no two completed continuation endpoints. The original 242/256 and main-SFT 204/256 results remain the only complete 256-row endpoints.
+Until recovery and both evaluations complete, the direct primary contrast remains unavailable. The original 242/256 and main-SFT 204/256 results remain immutable.
 
-## Frozen sequential commands
+## Authorized resume preflight
+
+`scripts/verify_grpo_resume.py` must pass before submission. It requires the adapter, optimizer, scheduler, Trainer, RNG, and training-argument files; matches the checkpoint and incomplete-adapter bytes; checks the source-SFT lineage; validates all 211 consumed reward groups against fixed dataset positions; and derives the exact checkpoint adapter digest expected at resumed `on_train_begin`.
+
+Pinned Transformers restores the PEFT adapter before `on_train_begin`, then restores optimizer and scheduler state. With `ignore_data_skip=False`, it fast-forwards 211 batches and restores RNG state immediately before the next batch. `shuffle_dataset=False`, `num_iterations=1`, and accumulation 1 make one skipped batch exactly one fixed prompt group. The resumed reward audit must begin at call index 211 and end at 255.
+
+The resume writes to `checkpoints/main_grpo_resume`, preserving every original incomplete artifact under `checkpoints/main_grpo`. Continued SFT targets the sum of the original GRPO and successful-resume allocation seconds; endpoint evaluation loads only the completed resumed adapter.
+
+## Sequential commands
 
 Adapt account, partition, and scratch values to the cluster. Submit only one project job at a time.
 
@@ -42,28 +50,29 @@ export SLURM_PARTITION=your-gpu-partition
   --manifest "$MPT_EXECUTION_MANIFEST"
 .venv/bin/python scripts/gpu_budget.py initialize \
   --config configs/main_comparison.json
+.venv/bin/python scripts/verify_grpo_resume.py
 .venv/bin/python scripts/verify_execution_inputs.py \
-  --config configs/main_comparison.json --phase main_grpo
+  --config configs/main_comparison.json --phase main_grpo_resume
 .venv/bin/python scripts/gpu_budget.py admit \
-  --config configs/main_comparison.json --phase main_grpo
+  --config configs/main_comparison.json --phase main_grpo_resume
 
-GRPO_JOB_ID=$(sbatch --parsable --account="$SLURM_ACCOUNT" --partition="$SLURM_PARTITION" \
+GRPO_RESUME_JOB_ID=$(sbatch --parsable --account="$SLURM_ACCOUNT" --partition="$SLURM_PARTITION" \
   --gres=gpu:l40s:1 \
   --export=ALL,MPT_SCRATCH_DIR="$MPT_SCRATCH_DIR",MPT_EXECUTION_MANIFEST="$MPT_EXECUTION_MANIFEST" \
-  slurm/main_grpo.sbatch
+  slurm/main_grpo_resume.sbatch
 )
 .venv/bin/python scripts/gpu_budget.py reserve \
-  --config configs/main_comparison.json --phase main_grpo --job-id "$GRPO_JOB_ID"
+  --config configs/main_comparison.json --phase main_grpo_resume --job-id "$GRPO_RESUME_JOB_ID"
 .venv/bin/python scripts/gpu_budget.py record \
-  --config configs/main_comparison.json --phase main_grpo --job-id "$GRPO_JOB_ID"
-.venv/bin/python scripts/validate_phase_output.py --phase main_grpo
+  --config configs/main_comparison.json --phase main_grpo_resume --job-id "$GRPO_RESUME_JOB_ID"
+.venv/bin/python scripts/validate_phase_output.py --phase main_grpo_resume
 ```
 
-Only after a **complete** GRPO artifact passes the validator may its allocation be read from the append-only ledger and supplied to continued SFT. Do not run this section from the current incomplete state:
+Only after `main_grpo_resume` passes the validator may the sum of both GRPO allocations be supplied to continued SFT:
 
 ```bash
 export MPT_COMPUTE_MATCH_SECONDS=$(
-  .venv/bin/python -c 'import json; x=json.load(open("artifacts/gpu_budget.json")); print(next(r["allocated_gpu_seconds"] for r in x["records"] if r["phase"] == "main_grpo"))'
+  .venv/bin/python -c 'import json; x=json.load(open("artifacts/gpu_budget.json")); print(sum(r["allocated_gpu_seconds"] for r in x["records"] if r["phase"] in {"main_grpo", "main_grpo_resume"}))'
 )
 
 .venv/bin/python scripts/verify_execution_inputs.py \
@@ -120,6 +129,4 @@ export MAIN_CONTINUED_SFT_EVAL_SECONDS=$(
 
 If a newly authorized execution eventually completes every phase, the primary result is `main_grpo_minus_continued_sft`: its paired percentage-point difference, wins/losses/ties, and seeded 10,000-resample fixed-question interval. Report continuation training costs separately from endpoint-evaluation costs. Do not infer the direct contrast from separate intervals, call equal update counts compute matching, or interpret a single training seed as seed-to-seed uncertainty.
 
-## Next decision
-
-The measured 25-minute ceiling is too tight for this fixed 256-update GRPO workload: 211 updates consumed 1,336.89 training seconds, and the conservative guard also had to reserve the observed 51.01-second worst update plus 60 seconds for saving. A clean retry with 30-minute ceilings for both continuation jobs and unchanged 35-minute evaluation ceilings has a future worst case of 7,800 GPU-seconds. From the current 8,059-second total, that would require increasing the cumulative project cap by 1,500 seconds to 15,900 and increasing the comparison cap by 2,000 seconds to 9,200, including the failed 1,400-second attempt. This operational change requires explicit authorization; no retry is queued.
+If the resume fails or is incomplete, record its allocation and stop. The separately authorized fresh 45-minute alternative applies only when faithful resume cannot be supported at preflight; it is not a fallback after a submitted resume fails.

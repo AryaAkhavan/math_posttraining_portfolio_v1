@@ -1,5 +1,5 @@
 {
-  "status": "authorized_pending_execution",
+  "status": "authorized_resume_pending_execution",
   "model": {
     "id": "Qwen/Qwen2.5-Math-1.5B-Instruct",
     "license": "Apache-2.0",
@@ -91,6 +91,17 @@
     "same_hardware": "one NVIDIA L40S"
   },
   "execution_inputs": {
+    "main_grpo_resume": [
+      {
+        "path": "data/main_grpo_train_ids.json",
+        "sha256": "6c3e084267e567edf722037ec1b95f55112a8c315ae114672f663874fc68c09e",
+        "json_array_count": 256
+      },
+      {
+        "path": "data/main_grpo_train.jsonl",
+        "sha256": "4eb40ac3515cfa7492669873d85ccf6d9a47834a4eeb60ee9dc6f99e3151f751"
+      }
+    ],
     "main_grpo": [
       {
         "path": "data/main_grpo_train_ids.json",
@@ -129,14 +140,22 @@
     ]
   },
   "gpu_budget": {
-    "limit_gpu_minutes": 240,
+    "limit_gpu_minutes": 360,
+    "comparison_limit_gpu_minutes": 240,
     "one_gpu_only": true,
     "planned": {
-      "main_grpo": 25,
-      "main_continued_sft": 25,
-      "main_grpo_eval": 35,
-      "main_continued_sft_eval": 35
+      "main_grpo_resume": 15,
+      "main_continued_sft": 45,
+      "main_grpo_eval": 60,
+      "main_continued_sft_eval": 60
     },
-    "planned_total_gpu_minutes": 120
+    "comparison_phases": [
+      "main_grpo",
+      "main_grpo_resume",
+      "main_continued_sft",
+      "main_grpo_eval",
+      "main_continued_sft_eval"
+    ],
+    "planned_total_gpu_minutes": 180
   }
 }

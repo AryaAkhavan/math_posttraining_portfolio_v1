@@ -17,11 +17,33 @@ def one_phase_record(ledger: dict, phase: str) -> dict:
     return records[0]
 
 
+def grpo_allocation_records(ledger: dict) -> list[dict]:
+    """Return the failed first allocation plus the successful resume.
+
+    Both allocations are part of the measured cost of producing the completed
+    GRPO endpoint. The failed allocation is retained rather than hidden, while
+    the resume itself must have completed successfully.
+    """
+
+    first = one_phase_record_allowing_failure(ledger, "main_grpo")
+    resumed = one_phase_record(ledger, "main_grpo_resume")
+    return [first, resumed]
+
+
+def one_phase_record_allowing_failure(ledger: dict, phase: str) -> dict:
+    records = [record for record in ledger["records"] if record["phase"] == phase]
+    if len(records) != 1:
+        raise ValueError(f"expected one {phase} record, found {len(records)}")
+    return records[0]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default="configs/main_comparison.json")
     parser.add_argument("--ledger", default="artifacts/gpu_budget.json")
-    parser.add_argument("--grpo-summary", default="checkpoints/main_grpo/summary.json")
+    parser.add_argument(
+        "--grpo-summary", default="checkpoints/main_grpo_resume/summary.json"
+    )
     parser.add_argument(
         "--sft-summary", default="checkpoints/main_continued_sft/summary.json"
     )
@@ -30,9 +52,9 @@ def main() -> None:
 
     config = read_json(args.config)
     ledger = read_json(args.ledger)
-    grpo_record = one_phase_record(ledger, "main_grpo")
+    grpo_records = grpo_allocation_records(ledger)
     sft_record = one_phase_record(ledger, "main_continued_sft")
-    grpo_seconds = int(grpo_record["allocated_gpu_seconds"])
+    grpo_seconds = sum(int(record["allocated_gpu_seconds"]) for record in grpo_records)
     sft_seconds = int(sft_record["allocated_gpu_seconds"])
     difference = sft_seconds - grpo_seconds
 
@@ -41,6 +63,7 @@ def main() -> None:
         {
             "match_target": "main GRPO allocated GPU-seconds",
             "grpo_allocated_gpu_seconds": grpo_seconds,
+            "grpo_allocation_segments": grpo_records,
             "continued_sft_allocated_gpu_seconds": sft_seconds,
             "continued_sft_minus_grpo_gpu_seconds": difference,
             "absolute_mismatch_gpu_seconds": abs(difference),

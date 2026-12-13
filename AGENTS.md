@@ -15,7 +15,9 @@ This repository is an educational mathematical-reasoning post-training project. 
 ## Experiment safety
 
 - Use Slurm for every GPU operation. Never train or generate on a login node.
-- Use one GPU at a time for this project. Cumulative allocated time, including failed jobs, must remain at or below four GPU-hours.
+- Use one GPU at a time for this project. Cumulative development allocation,
+  including failed jobs, must remain at or below six GPU-hours. The controlled
+  comparison has its own four-GPU-hour ceiling, also including failed attempts.
 - Preserve unrelated research data, environments, caches, checkpoints, and jobs. Do not modify code used by an active job or restart work merely for style changes.
 - Never load or inspect the official GSM8K test split during development.
 - Do not present smoke tests as evidence of model improvement.

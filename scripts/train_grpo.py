@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import math
 from pathlib import Path
 import time
@@ -102,7 +103,9 @@ def validate_prompt_lengths(rows, tokenizer, maximum_prompt_length: int) -> dict
     return {"minimum": min(lengths), "maximum": max(lengths), "total": sum(lengths)}
 
 
-def build_audited_reward(output_path: Path, group_size: int):
+def build_audited_reward(
+    output_path: Path, group_size: int, *, call_index_offset: int = 0
+):
     """Wrap the production binary reward and preserve alignment evidence."""
 
     records: list[dict[str, Any]] = []
@@ -120,7 +123,7 @@ def build_audited_reward(output_path: Path, group_size: int):
                 raise ValueError(f"completion group crosses prompts: {group_ids}")
 
         rewards = exact_answer_reward(completions, answer)
-        call_index = len({record["call_index"] for record in records})
+        call_index = call_index_offset + len(records) // group_size
         for index, (completion, reference, current_id, reward) in enumerate(
             zip(completions, answer, example_id, rewards, strict=True)
         ):
@@ -139,6 +142,150 @@ def build_audited_reward(output_path: Path, group_size: int):
 
     audited_exact_answer_reward.__name__ = "exact_answer_reward"
     return audited_exact_answer_reward, records
+
+
+def sha256_file(path: Path) -> str:
+    """Hash one checkpoint file without loading model tensors."""
+
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def validate_reward_record_sequence(
+    records: list[dict[str, Any]],
+    rows: list[dict[str, Any]],
+    *,
+    group_size: int,
+    first_call_index: int,
+    expected_groups: int,
+) -> None:
+    """Prove reward groups align with the fixed dataset segment.
+
+    A resumed Trainer must skip the first ``global_step`` batches. This check
+    compares every decoded reward group with the corresponding fixed row, so a
+    sampler/data-skip error cannot silently become a valid completed arm.
+    """
+
+    if len(records) != expected_groups * group_size:
+        raise AssertionError(
+            f"expected {expected_groups * group_size} reward records, found {len(records)}"
+        )
+    for group_offset in range(expected_groups):
+        call_index = first_call_index + group_offset
+        group = records[group_offset * group_size : (group_offset + 1) * group_size]
+        expected_id = str(rows[call_index]["example_id"])
+        if {int(record["call_index"]) for record in group} != {call_index}:
+            raise AssertionError("reward records have a discontinuous call index")
+        if [int(record["position_in_call"]) for record in group] != list(
+            range(group_size)
+        ):
+            raise AssertionError("reward records have invalid positions within a group")
+        if {str(record["example_id"]) for record in group} != {expected_id}:
+            raise AssertionError(
+                f"reward group {call_index} does not match the fixed dataset row"
+            )
+
+
+def validate_grpo_resume_checkpoint(
+    *,
+    checkpoint: Path,
+    prior_summary_path: Path,
+    expected_source_digest: str,
+    configured_updates: int,
+    group_size: int,
+    rows: list[dict[str, Any]],
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Validate all state needed for a faithful Trainer resume.
+
+    Model, optimizer, scheduler, Trainer, and RNG state must all be present.
+    The prior audit supplies the exact adapter digest expected after Trainer
+    loads the checkpoint and the reward records prove the consumed data prefix.
+    """
+
+    required = [
+        "adapter_model.safetensors",
+        "adapter_config.json",
+        "optimizer.pt",
+        "scheduler.pt",
+        "trainer_state.json",
+        "rng_state.pth",
+        "training_args.bin",
+    ]
+    missing = [name for name in required if not (checkpoint / name).is_file()]
+    if missing:
+        raise FileNotFoundError(f"GRPO resume checkpoint misses state: {missing}")
+
+    prior_summary = read_json(prior_summary_path)
+    if prior_summary.get("status") != "INCOMPLETE":
+        raise ValueError("GRPO resume source must be an explicitly incomplete run")
+    if prior_summary.get("source_sft_adapter_digest") != expected_source_digest:
+        raise AssertionError("resume lineage does not start from the frozen SFT adapter")
+    if not prior_summary.get("recovery_state_complete"):
+        raise ValueError("prior GRPO summary does not certify complete recovery state")
+    recorded_checkpoint = Path(str(prior_summary.get("recovery_checkpoint")))
+    if recorded_checkpoint.resolve() != checkpoint.resolve():
+        raise ValueError("requested checkpoint differs from the recorded recovery checkpoint")
+
+    checkpoint_state = read_json(checkpoint / "trainer_state.json")
+    checkpoint_step = int(checkpoint_state["global_step"])
+    if checkpoint_step != int(prior_summary.get("global_step", -1)):
+        raise ValueError("checkpoint and prior summary global steps disagree")
+    if not 0 < checkpoint_step < configured_updates:
+        raise ValueError("resume checkpoint is not inside the configured GRPO run")
+
+    prior_dir = prior_summary_path.parent
+    prior_records_path = prior_dir / "reward_alignment.jsonl"
+    prior_records = read_jsonl(prior_records_path)
+    validate_reward_record_sequence(
+        prior_records,
+        rows,
+        group_size=group_size,
+        first_call_index=0,
+        expected_groups=checkpoint_step,
+    )
+
+    prior_audit = read_json(prior_dir / "finite_training_audit.json")
+    end_events = [
+        event for event in prior_audit["events"] if event.get("event") == "train_end"
+    ]
+    if len(end_events) != 1 or int(end_events[0]["global_step"]) != checkpoint_step:
+        raise ValueError("prior training audit does not end at the checkpoint step")
+    checkpoint_adapter_digest = str(end_events[0]["adapter_digest"])
+
+    prior_artifact = Path(str(prior_summary["adapter_artifact"]))
+    if not prior_artifact.is_absolute() and not prior_artifact.exists():
+        prior_artifact = prior_dir / prior_artifact.name
+    prior_adapter_file = prior_artifact / "adapter_model.safetensors"
+    if not prior_adapter_file.is_file():
+        raise FileNotFoundError("prior incomplete adapter is missing")
+    checkpoint_sha256 = sha256_file(checkpoint / "adapter_model.safetensors")
+    if checkpoint_sha256 != sha256_file(prior_adapter_file):
+        raise AssertionError("checkpoint adapter differs from the incomplete adapter")
+
+    prior_tensor_audits = prior_summary.get("production_tensor_audits", [])
+    if len(prior_tensor_audits) != checkpoint_step:
+        raise ValueError("prior production tensor audit count does not match global step")
+    return (
+        {
+            "checkpoint": str(checkpoint),
+            "prior_summary": str(prior_summary_path),
+            "checkpoint_global_step": checkpoint_step,
+            "configured_updates": configured_updates,
+            "optimizer_state_present": True,
+            "scheduler_state_present": True,
+            "trainer_state_present": True,
+            "rng_state_present": True,
+            "checkpoint_adapter_sha256": checkpoint_sha256,
+            "expected_checkpoint_adapter_digest": checkpoint_adapter_digest,
+            "prior_reward_groups": checkpoint_step,
+            "prior_production_tensor_audits": len(prior_tensor_audits),
+            "data_skip_policy": "Trainer fast-forwards checkpoint_global_step batches",
+        },
+        prior_records,
+    )
 
 
 def audit_production_tensors(inputs: dict[str, Any]) -> dict[str, Any]:
@@ -213,10 +360,14 @@ def main() -> None:
     parser.add_argument("--signal-predictions")
     parser.add_argument("--allocation-start-epoch", type=float)
     parser.add_argument("--allocation-end-epoch", type=float)
+    parser.add_argument("--resume-from-checkpoint")
+    parser.add_argument("--prior-summary")
     args = parser.parse_args()
 
     if (args.allocation_start_epoch is None) != (args.allocation_end_epoch is None):
         raise ValueError("allocation start and end must be supplied together")
+    if bool(args.resume_from_checkpoint) != bool(args.prior_summary):
+        raise ValueError("resume checkpoint and prior summary must be supplied together")
 
     import torch
     from datasets import Dataset
@@ -244,6 +395,20 @@ def main() -> None:
         )
     rows = rows[: grpo["train_examples"]]
     smoke_selection["selected_training_ids"] = [str(row["example_id"]) for row in rows]
+    expected_source_digest = config.get("shared_sft_adapter", {}).get(
+        "expected_digest"
+    )
+    resume_audit = None
+    prior_reward_records: list[dict[str, Any]] = []
+    if args.resume_from_checkpoint:
+        resume_audit, prior_reward_records = validate_grpo_resume_checkpoint(
+            checkpoint=Path(args.resume_from_checkpoint),
+            prior_summary_path=Path(args.prior_summary),
+            expected_source_digest=expected_source_digest,
+            configured_updates=grpo["max_steps"],
+            group_size=grpo["num_generations"],
+            rows=rows,
+        )
     model_load_started = time.perf_counter()
     tokenizer = AutoTokenizer.from_pretrained(
         model_config["id"], revision=model_config["tokenizer_revision"], use_fast=True
@@ -267,9 +432,6 @@ def main() -> None:
     torch.cuda.synchronize()
     model_load_elapsed = time.perf_counter() - model_load_started
     source_adapter_digest = adapter_digest(model)
-    expected_source_digest = config.get("shared_sft_adapter", {}).get(
-        "expected_digest"
-    )
     assert_adapter_digest(
         actual_digest=source_adapter_digest,
         expected_digest=expected_source_digest,
@@ -283,11 +445,23 @@ def main() -> None:
     frozen_name, frozen_before = frozen_parameter_probe(model)
 
     output_dir = Path(args.output_dir)
+    if args.resume_from_checkpoint and output_dir.exists() and any(output_dir.iterdir()):
+        raise FileExistsError(f"resume output directory is not empty: {output_dir}")
     output_dir.mkdir(parents=True, exist_ok=True)
     reward_function, reward_records = build_audited_reward(
-        output_dir / "reward_alignment.jsonl", grpo["num_generations"]
+        output_dir / "reward_alignment.jsonl",
+        grpo["num_generations"],
+        call_index_offset=(resume_audit["checkpoint_global_step"] if resume_audit else 0),
     )
-    finite_callback = FiniteTrainingCallback.build(output_dir / "finite_training_audit.json")
+    finite_callback = FiniteTrainingCallback.build(
+        output_dir / "finite_training_audit.json",
+        expected_train_begin_adapter_digest=(
+            resume_audit["expected_checkpoint_adapter_digest"] if resume_audit else None
+        ),
+        expected_train_begin_global_step=(
+            resume_audit["checkpoint_global_step"] if resume_audit else None
+        ),
+    )
     deadline_callback = None
     effective_deadline = None
     callbacks = [finite_callback]
@@ -359,7 +533,7 @@ def main() -> None:
     )
 
     started = time.perf_counter()
-    train_output = trainer.train()
+    train_output = trainer.train(resume_from_checkpoint=args.resume_from_checkpoint)
     elapsed = time.perf_counter() - started
     completion_status = training_completion_status(
         completed_updates=trainer.state.global_step,
@@ -372,11 +546,38 @@ def main() -> None:
     if not production_tensor_audits:
         raise AssertionError("production loss tensor audit never ran")
 
-    group_summary = reward_group_summary(reward_records, grpo["num_generations"])
+    first_call_index = resume_audit["checkpoint_global_step"] if resume_audit else 0
+    completed_this_allocation = trainer.state.global_step - first_call_index
+    validate_reward_record_sequence(
+        reward_records,
+        rows,
+        group_size=grpo["num_generations"],
+        first_call_index=first_call_index,
+        expected_groups=completed_this_allocation,
+    )
+    segment_group_summary = reward_group_summary(
+        reward_records, grpo["num_generations"]
+    )
+    full_reward_records = prior_reward_records + reward_records
+    group_summary = reward_group_summary(
+        full_reward_records, grpo["num_generations"]
+    )
+    if resume_audit:
+        validate_reward_record_sequence(
+            full_reward_records,
+            rows,
+            group_size=grpo["num_generations"],
+            first_call_index=0,
+            expected_groups=trainer.state.global_step,
+        )
+        write_jsonl(output_dir / "full_reward_alignment.jsonl", full_reward_records)
     begin_events = [event for event in finite_callback.events if event["event"] == "train_begin"]
     end_events = [event for event in finite_callback.events if event["event"] == "train_end"]
-    adapter_changed = begin_events[0]["adapter_digest"] != end_events[0]["adapter_digest"]
-    if group_summary["mixed_reward_groups"] and not adapter_changed:
+    adapter_changed_this_allocation = (
+        begin_events[0]["adapter_digest"] != end_events[0]["adapter_digest"]
+    )
+    adapter_changed = source_adapter_digest != end_events[0]["adapter_digest"]
+    if segment_group_summary["mixed_reward_groups"] and not adapter_changed_this_allocation:
         raise AssertionError("mixed rewards produced no adapter parameter update")
 
     frozen_after = dict(model.named_parameters())[frozen_name].detach().reshape(-1)[: frozen_before.numel()].float().cpu()
@@ -412,11 +613,15 @@ def main() -> None:
             "global_step": trainer.state.global_step,
             "parameter_summary": parameter_summary,
             "adapter_changed": adapter_changed,
+            "adapter_changed_this_allocation": adapter_changed_this_allocation,
             "frozen_base_probe_name": frozen_name,
             "frozen_base_probe_unchanged": True,
             "prompt_token_lengths": prompt_lengths,
             "smoke_prompt_selection": smoke_selection,
             "reward_groups": group_summary,
+            "reward_groups_this_allocation": segment_group_summary,
+            "reward_records_this_allocation": len(reward_records),
+            "resume": resume_audit,
             "production_tensor_audits": production_tensor_audits,
             "objective": {
                 "loss_type": grpo["loss_type"],

@@ -117,7 +117,19 @@ class FiniteTrainingCallback:
     """Build a Transformers callback lazily so CPU-only tests need no dependency."""
 
     @staticmethod
-    def build(path: str | Path):
+    def build(
+        path: str | Path,
+        *,
+        expected_train_begin_adapter_digest: str | None = None,
+        expected_train_begin_global_step: int | None = None,
+    ):
+        """Persist finite-training evidence and optionally assert resume state.
+
+        Transformers restores model and Trainer state before ``on_train_begin``.
+        The optional assertions therefore check the actual state entering the
+        resumed optimizer loop, rather than only inspecting checkpoint files.
+        """
+
         from transformers import TrainerCallback
 
         destination = Path(path)
@@ -143,11 +155,26 @@ class FiniteTrainingCallback:
                 self._save()
 
             def on_train_begin(self, args, state, control, model=None, **kwargs):
+                current_digest = adapter_digest(model)
+                if (
+                    expected_train_begin_adapter_digest is not None
+                    and current_digest != expected_train_begin_adapter_digest
+                ):
+                    raise AssertionError(
+                        "training began from an unexpected adapter digest"
+                    )
+                if (
+                    expected_train_begin_global_step is not None
+                    and state.global_step != expected_train_begin_global_step
+                ):
+                    raise AssertionError(
+                        "training began from an unexpected global step"
+                    )
                 self.events.append(
                     {
                         "event": "train_begin",
                         "global_step": state.global_step,
-                        "adapter_digest": adapter_digest(model),
+                        "adapter_digest": current_digest,
                     }
                 )
                 self._save()

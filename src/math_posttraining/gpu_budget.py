@@ -14,6 +14,16 @@ def validate_plan(gpu_budget: Mapping[str, Any]) -> None:
         raise ValueError("planned phase minutes do not add up to planned total")
     if planned_total > gpu_budget["limit_gpu_minutes"]:
         raise ValueError("planned Slurm time limits exceed the GPU budget")
+    comparison_limit = int(
+        gpu_budget.get("comparison_limit_gpu_minutes", planned_total)
+    )
+    if comparison_limit > gpu_budget["limit_gpu_minutes"]:
+        raise ValueError("comparison ceiling exceeds the cumulative GPU budget")
+    comparison_phases = list(
+        gpu_budget.get("comparison_phases", gpu_budget["planned"])
+    )
+    if not set(gpu_budget["planned"]).issubset(comparison_phases):
+        raise ValueError("every planned phase must count toward the comparison cap")
     if not gpu_budget["one_gpu_only"]:
         raise ValueError("Stage 1 must be configured for one GPU only")
 
@@ -141,7 +151,13 @@ def admission_report(ledger: Mapping[str, Any], next_phase: str) -> dict[str, An
     remaining_phases = phase_order[next_index:]
     remaining_max_seconds = sum(int(planned[phase]) * 60 for phase in remaining_phases)
     project_used_seconds = cumulative_gpu_seconds(list(ledger["records"]))
-    comparison_used_seconds = cumulative_gpu_seconds(planned_records)
+    comparison_phases = set(ledger.get("comparison_phases", planned))
+    comparison_records = [
+        record
+        for record in ledger["records"]
+        if record["phase"] in comparison_phases
+    ]
+    comparison_used_seconds = cumulative_gpu_seconds(comparison_records)
     project_worst_case_seconds = project_used_seconds + remaining_max_seconds
     comparison_worst_case_seconds = comparison_used_seconds + remaining_max_seconds
     project_limit_seconds = int(ledger["limit_gpu_seconds"])

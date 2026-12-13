@@ -1,5 +1,5 @@
 {
-  "status": "stopped_after_incomplete_main_grpo",
+  "status": "authorized_checkpoint_211_resume_pending",
   "execution_commit": "71ec16314a3515d10802ec054a96f0144f861aa9",
   "shared_sft_adapter": {
     "path": "checkpoints/main_sft/final_adapter",
@@ -72,13 +72,15 @@
   },
   "next_decision": {
     "automatic_retry_authorized": false,
-    "recommended_training_ceiling_minutes_per_arm": 30,
-    "evaluation_ceiling_minutes_per_endpoint": 35,
-    "future_worst_case_gpu_seconds": 7800,
-    "requested_cumulative_cap_gpu_seconds": 15900,
-    "incremental_cumulative_authorization_gpu_seconds": 1500,
-    "requested_comparison_cap_gpu_seconds": 9200,
-    "incremental_comparison_authorization_gpu_seconds": 2000,
+    "resume_checkpoint": "checkpoints/main_grpo/checkpoint-211",
+    "resume_ceiling_minutes": 15,
+    "continued_sft_ceiling_minutes": 45,
+    "evaluation_ceiling_minutes_per_endpoint": 60,
+    "future_worst_case_gpu_seconds": 10800,
+    "authorized_cumulative_cap_gpu_seconds": 21600,
+    "authorized_comparison_cap_gpu_seconds": 14400,
+    "project_worst_case_gpu_seconds": 18859,
+    "comparison_worst_case_gpu_seconds": 12200,
     "scientific_settings_changed": false
   }
 }

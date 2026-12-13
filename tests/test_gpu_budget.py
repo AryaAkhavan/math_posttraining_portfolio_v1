@@ -106,6 +106,48 @@ class GpuBudgetTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "already reserved"):
             admission_report(ledger, "grpo")
 
+    def test_resume_admission_counts_failed_comparison_allocation(self):
+        ledger = {
+            "limit_gpu_seconds": 21_600,
+            "planned_max_gpu_seconds": 14_400,
+            "planned_phase_minutes": {
+                "grpo_resume": 15,
+                "sft": 45,
+                "grpo_eval": 60,
+                "sft_eval": 60,
+            },
+            "comparison_phases": [
+                "grpo",
+                "grpo_resume",
+                "sft",
+                "grpo_eval",
+                "sft_eval",
+            ],
+            "records": [
+                {
+                    "phase": "historical",
+                    "job_id": "1",
+                    "state": "COMPLETED",
+                    "allocated_gpu_seconds": 6_659,
+                },
+                {
+                    "phase": "grpo",
+                    "job_id": "2",
+                    "state": "FAILED",
+                    "allocated_gpu_seconds": 1_400,
+                },
+            ],
+            "reservations": [],
+        }
+
+        report = admission_report(ledger, "grpo_resume")
+
+        self.assertEqual(report["project_used_gpu_seconds"], 8_059)
+        self.assertEqual(report["comparison_used_gpu_seconds"], 1_400)
+        self.assertEqual(report["remaining_max_gpu_seconds"], 10_800)
+        self.assertEqual(report["project_worst_case_gpu_seconds"], 18_859)
+        self.assertEqual(report["comparison_worst_case_gpu_seconds"], 12_200)
+
 
 if __name__ == "__main__":
     unittest.main()

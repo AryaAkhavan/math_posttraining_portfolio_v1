@@ -26,15 +26,31 @@ def initialize(config_path: str, ledger_path: Path) -> dict:
         ledger = read_json(ledger_path)
         # Replanning is allowed after a completed phase reveals its actual
         # allocation, but records are never discarded or rewritten.
-        ledger["planned_max_gpu_seconds"] = budget["planned_total_gpu_minutes"] * 60
+        ledger["limit_gpu_seconds"] = budget["limit_gpu_minutes"] * 60
+        ledger["planned_max_gpu_seconds"] = (
+            budget.get(
+                "comparison_limit_gpu_minutes",
+                budget["planned_total_gpu_minutes"],
+            )
+            * 60
+        )
         ledger["planned_phase_minutes"] = budget["planned"]
+        ledger["comparison_phases"] = budget.get(
+            "comparison_phases", list(budget["planned"])
+        )
         ledger.setdefault("reservations", [])
         write_json(ledger_path, ledger)
         return ledger
     ledger = {
         "limit_gpu_seconds": budget["limit_gpu_minutes"] * 60,
-        "planned_max_gpu_seconds": budget["planned_total_gpu_minutes"] * 60,
+        "planned_max_gpu_seconds": budget.get(
+            "comparison_limit_gpu_minutes", budget["planned_total_gpu_minutes"]
+        )
+        * 60,
         "planned_phase_minutes": budget["planned"],
+        "comparison_phases": budget.get(
+            "comparison_phases", list(budget["planned"])
+        ),
         "records": [],
         "reservations": [],
     }
